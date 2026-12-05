@@ -492,7 +492,7 @@ function finishCut(c,src){const w=c.width,h=c.height,cx=c.getContext('2d'),im=cx
  for(let i=3;i<d.length;i+=4){const a=d[i];d[i]=a<90?0:a>190?255:(a-90)*2.55}
  keepMain(d,w,h);
  let br=0,bg=0,bb=0,bn=0,gain=[1,1,1];if(sd)for(let i=0;i<d.length;i+=32)if(!d[i+3]){br+=sd[i];bg+=sd[i+1];bb+=sd[i+2];bn++}
- if(bn>200){const m=[br/bn,bg/bn,bb/bn],l=(m[0]+m[1]+m[2])/3,mx=Math.max(...m),sat=(mx-Math.min(...m))/(mx||1);if(l>70&&sat<.3)gain=m.map(v=>Math.min(1.14,Math.max(.88,1+(l/v-1)*.7)))}
+ if(bn>200){const m=[br/bn,bg/bn,bb/bn],l=(m[0]+m[1]+m[2])/3,mx=Math.max(...m),sat=(mx-Math.min(...m))/(mx||1);if(l>70&&sat<.22)gain=m.map(v=>Math.min(1.08,Math.max(.93,1+(l/v-1)*.45)))}
  const rows=new Uint16Array(h),hist=new Uint32Array(256);let x0=w,y0=h,x1=0,y1=0,op=0,hn=0;
  for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=(y*w+X)*4;if(d[i+3]>40){op++;rows[y]++;if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y;if(d[i+3]>200&&!(X&1)){hist[Math.min(255,(d[i]*gain[0]*.3+d[i+1]*gain[1]*.59+d[i+2]*gain[2]*.11)|0)]++;hn++}}}
  if(op/(w*h)<.04||op/(w*h)>.97||!hn){const s=toCanvas(src,640);return{url:s.toDataURL('image/jpeg',.82),color:avgC(s),cut:false}}
@@ -560,6 +560,8 @@ function bkSave(){const bk=BK;if(!bk)return;const add=[];
 // smooth cutout edges and give a gentle "product photo" finish (mild contrast/saturation, no color shift)
 function enhance(o){const w=o.width,h=o.height,x=o.getContext('2d'),im=x.getImageData(0,0,w,h),d=im.data,a=new Uint8ClampedArray(w*h);for(let p=0;p<w*h;p++)a[p]=d[p*4+3];
  for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const p=y*w+X;d[p*4+3]=(a[p-w-1]+a[p-w]+a[p-w+1]+a[p-1]+a[p]*2+a[p+1]+a[p+w-1]+a[p+w]+a[p+w+1])/10}
+ // defringe: background color bleeding into the outline (e.g. a yellow wall) is pulled back toward gray
+ for(let y=2;y<h-2;y++)for(let X=2;X<w-2;X++){const p=y*w+X,i=p*4;if(!d[i+3])continue;if(d[i+3]<240||a[p-2]<40||a[p+2]<40||a[p-2*w]<40||a[p+2*w]<40){const l=(d[i]+d[i+1]+d[i+2])/3;d[i]=l+(d[i]-l)*.35;d[i+1]=l+(d[i+1]-l)*.35;d[i+2]=l+(d[i+2]-l)*.35}}
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=(d[i]-128)*1.07+132,g=(d[i+1]-128)*1.07+132,b=(d[i+2]-128)*1.07+132,l=(r+g+b)/3;d[i]=l+(r-l)*1.1;d[i+1]=l+(g-l)*1.1;d[i+2]=l+(b-l)*1.1}
  x.putImageData(im,0,0)}
 function makeTex(){const c=document.createElement('canvas');c.width=c.height=80;const x=c.getContext('2d'),im=x.createImageData(80,80);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*38}x.putImageData(im,0,0);$('#texImg').setAttribute('href',c.toDataURL())}
@@ -584,7 +586,7 @@ function segM(lm,P,up){const sc=mid(lm.ls,lm.rs),hc=mid(lm.lh,lm.rh),ac=mid(lm.l
 const avS=lm=>{const sc=mid(lm.ls,lm.rs);return[sc,(mid(lm.la,lm.ra)[1]-sc[1])/378]};
 function avBox(p,mini){const b=mini?[28,10,144,500]:[-75,6,350,505],A=p.useAv&&p.photoAv;if(!A)return b.join(' ');const [sc,s]=avS(A.lm);return[sc[0]+(b[0]-100)*s,sc[1]+(b[1]-110)*s,b[2]*s,b[3]*s].map(v=>v.toFixed(1)).join(' ')}
 function photoAvatar(o,p,meas){const A=p.photoAv,P=bodyP(p),tU=segM(A.lm,P,1),tL=segM(A.lm,P,0),[sc,s]=avS(A.lm);
- const wear=(k,t)=>{const x=o[k]&&getItem(o[k]);return x?`<g transform="${t}">${x.cut&&x.photo?photoOn(x,P):garment(x.type,x.color,P,true)}</g>`:''};
+ const wear=(k,t)=>{const x=o[k]&&getItem(o[k]);return x?`<g transform="${t}">${x.cut&&x.photo&&!x.flat?photoOn(x,P):garment(x.type,x.color,P,true)}</g>`:''};
  return`<ellipse cx="${A.w/2}" cy="${A.h*.992}" rx="${A.w*.34}" ry="${A.h*.012}" fill="rgba(0,0,0,.16)"/><image href="${A.url}" width="${A.w}" height="${A.h}"/>`
   +wear('shoes',tL)+wear('bottoms',tL)+wear('tops',tU)+wear('dress',tU)+wear('outer',tU)+wear('acc',tU)+wear('bag',tU)
   +(meas?`<g transform="matrix(${s} 0 0 ${s} ${sc[0]-100*s} ${sc[1]-110*s})">${measG(p,P)}</g>`:'')}
@@ -689,7 +691,7 @@ function itemSVG(it){if(!HANG.includes(it.cat))return`<svg viewBox="0 0 80 80">$
 function bodyType(p){const d=p.hip-p.bust,r=p.waist/p.hip;return BT[r<.72&&Math.abs(d)<=6?'hour':d>6?'pear':d<-3?'apple':'straight']}
 function avatar(o,p,meas){if(p.useAv&&p.photoAv)return photoAvatar(o,p,meas);
  const P=bodyP(p),{S:s,B,W,H}=P,sk=p.skin,hr=p.hair,it=k=>o[k]&&getItem(o[k]);
- const wear=k=>{const x=it(k);return x?(x.cut&&x.photo?photoOn(x,P):garment(x.type,x.color,P,true)):''};
+ const wear=k=>{const x=it(k);return x?(x.cut&&x.photo&&!x.flat?photoOn(x,P):garment(x.type,x.color,P,true)):''};
  const cz=(k,d)=>{const x=it(k);return x?x.color:d},both=e=>e+`<g transform="matrix(-1 0 0 1 200 0)">${e}</g>`;
  const hd=e=>`<g transform="matrix(.88 0 0 .88 12 12.2)">${e}</g>`,ey=cz('eye',null),ch=cz('cheek','#f0a8a4'),lp=cz('lip','#d98a8c'),line='rgba(110,60,45,';
  const body=symPath([9,98],[[[12,104],[s-6,106],[s,112]],[[s+3,118],[s+2,132],[B,146]],[[B-1,166],[W+1,180],[W,192]],[[W-1,206],[H,222],[H+.5,242]],[[H+.5,258],[H-1,272],[H-3,290]],[[H-5,330],[H*.5+9,358],[H*.5+6,382]],[[H*.5+8,410],[H*.42+7,446],[H*.35+3.5,484]],[[H*.35+3,492]],[[6.5,492]],[[5.5,468],[3.5,446],[3.5,425]],[[3.5,405],[4.5,392],[4,380]],[[3,340],[1.5,300],[1,278]]]);
@@ -725,15 +727,17 @@ function putOn(o,it){const s=slotOf(it);o[s]=it.id;if(s==='dress'){delete o.tops
 const iso=d=>d.toISOString().slice(0,10),daysAgo=n=>iso(new Date(Date.now()-n*864e5));
 const curSeason=(m=new Date().getMonth())=>SO[Math.floor(((m+10)%12)/3)];
 const nextSeason=()=>SO[(SO.indexOf(curSeason())+1)%4];
-function seed(){const A=SO,I=(type,color,name,seasons,care=[])=>({id:uid(),type,cat:TYPES[type].c,color,name,brand:'',seasons,price:'',bought:'',photo:'',tagPhoto:'',care,memo:'',wear:0,last:null,sample:true});
- const items=[I('blouse','#f6f1ea','白ブラウス',['spring','summer','autumn'],['hand','net','shade','ironL']),I('knit','#c7b8e0','ラベンダーニット',['autumn','winter','spring'],['hand','flat','nobleach']),I('knit','#c49a6c','キャメルニット',['autumn','winter'],['dry','flat']),I('tee','#2a2a2e','ブラックT',A,['w30','net']),I('tee','#bfe3d3','ミントT',['spring','summer'],['w30']),I('blouse','#efc4cc','ピンクブラウス',['spring','summer'],['hand','shade']),I('shirt','#a9c8e8','ブルーシャツ',['spring','summer','autumn'],['w40','ironM']),
- I('flare','#e4d3bd','ベージュフレアスカート',['spring','autumn'],['hand']),I('skirt','#26262b','ブラックタイトスカート',A,['dry']),I('pants','#5b7ba3','デニム',A,['w30','notumble']),I('wide','#f2efe8','ホワイトワイドパンツ',['spring','summer'],['w30','net']),I('pants','#8d8f95','グレースラックス',['autumn','winter','spring'],['dry']),
- I('dress','#2e3b5c','ネイビーワンピース',['spring','autumn','winter'],['dry']),I('dress','#a7b89a','セージワンピース',['spring','summer'],['hand','shade']),I('coat','#b8875a','キャメルコート',['winter'],['dry','nowash']),I('coat','#9a9aa0','グレーロングコート',['winter'],['dry']),I('coat','#d2b48c','トレンチコート',['spring','autumn'],['dry']),I('jacket','#2b2b30','ブラックジャケット',['spring','autumn'],['dry']),
- I('shoulder','#2a2a2e','黒ショルダー',A),I('tote','#d9c3a3','ベージュトート',A),I('pumps','#2a2a2e','黒パンプス',A),I('sneaker','#f4f4f4','白スニーカー',A),I('necklace','#d4af37','ゴールドネックレス',A)];
+// sample wardrobe: real photos from Unsplash (Unsplash License), cut out with the app's own pipeline
+const SAMP={"knit-cream":"#d4c6b4","knit-brown":"#5a372b","tee-black":"#1a1918","tee-gray":"#4f4b4c","jeans":"#385679","denim-black":"#282327","dress-navy":"#1f273f","bag-brown":"#83432a","bag-black":"#2a2a2a","sneaker-white":"#ecebe8","pumps-black":"#2a2a2e"};
+function seed(){const A=SO,I=(type,ph,name,seasons,care=[])=>({id:uid(),type,cat:TYPES[type].c,color:SAMP[ph],name,brand:'',seasons,price:'',bought:'',photo:`samples/${ph}.webp`,cut:true,tagPhoto:'',care,memo:'',wear:0,last:null,sample:true});
+ const items=[I('knit','knit-cream','アイボリーニット',['autumn','winter','spring'],['hand','flat','nobleach']),I('knit','knit-brown','ブラウンニット',['autumn','winter'],['hand','flat']),I('tee','tee-black','ブラックT',A,['w30','net']),I('tee','tee-gray','チャコールT',['spring','summer','autumn'],['w30']),
+ I('pants','jeans','デニム',A,['w30','notumble']),I('pants','denim-black','ブラックデニム',A,['w30','notumble']),I('dress','dress-navy','ネイビーワンピース',['spring','summer','autumn'],['w30']),
+ I('tote','bag-brown','ブラウンレザーバッグ',A),I('shoulder','bag-black','ブラックレザーバッグ',A),I('sneaker','sneaker-white','白スニーカー',A),I('pumps','pumps-black','黒パンプス',A)];
+ items.forEach(it=>{if(it.type==='pants')it.flat=true}); // folded flat-lay photos: show the drawn shape on the avatar
  const BR=['atelier lune','maison mio','NORDE','Sorella','kumo & co.'];
  items.forEach((it,i)=>{it.brand=BR[i%5];it.size={tops:'M',bottoms:'S',dress:'M',outer:'38',shoes:'23.5'}[it.cat]||'';it.wear=(i*7)%13;it.last=i%4===0?daysAgo(120+i):daysAgo(i*3+1)});
  const cos=[['lip','#c25b6e','ローズリップ'],['lip','#e7735f','コーラルリップ'],['cheek','#f19cab','ピンクチーク'],['eye','#a57863','ブラウンパレット']].map(([kind,color,name])=>({id:uid(),cat:'cosme',kind,color,name,brand:'',sample:true}));
- return{v:1,items,cosme:cos,profile:{...DEFP},skin:'natural',outfit:{tops:items[1].id,bottoms:items[7].id,bag:items[18].id,shoes:items[20].id,acc:items[22].id,lip:cos[0].id,cheek:cos[2].id,eye:cos[3].id},interest:0,onboarded:false,virtual:{}}}
+ return{v:1,items,cosme:cos,profile:{...DEFP},skin:'natural',sv:2,outfit:{tops:items[0].id,bottoms:items[4].id,bag:items[8].id,shoes:items[10].id,lip:cos[0].id,cheek:cos[2].id,eye:cos[3].id},interest:0,onboarded:false,virtual:{}}}
 function similar(type,color,ex){const cat=TYPES[type].c;return S.items.filter(i=>i.id!==ex&&((i.type===type&&cdist(i.color,color)<130)||(i.cat===cat&&i.type!==type&&cdist(i.color,color)<60)))}
 
 /* ---------- UI helpers ---------- */
@@ -967,8 +971,9 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='bulk-ph
 
 /* ---------- boot ---------- */
 (async()=>{let d=null;try{d=await DB.get('state')}catch(_){}S=d&&d.items?d:seed();S.profile={...DEFP,...S.profile};S.outfit=S.outfit||{};S.virtual=S.virtual||{};
+ if(!S.sv){if(S.items.some(i=>i.sample)){const n=seed();S.items=[...S.items.filter(i=>!i.sample),...n.items];for(const k in S.outfit)if(!getItem(S.outfit[k]))delete S.outfit[k];if(!S.outfit.tops&&!S.outfit.dress)Object.assign(S.outfit,{tops:n.outfit.tops,bottoms:n.outfit.bottoms});for(const k of['bag','shoes'])if(!S.outfit[k])S.outfit[k]=n.outfit[k];S.virtual={};PROPS=[]}S.sv=2;save()}
  makeTex();applyLook();renderAll();go('closet');['#rail','#sRail','#shelf','#vanity','#picker'].forEach(s=>dragScroll($(s)));requestAnimationFrame(swing);openDoors();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
- if(!S.onboarded)setTimeout(()=>openSheet(`<div class="onb"><p class="jt" style="color:var(--accent)">Closetteへようこそ</p><h3>開けるたび、<br>主役のクローゼット。</h3><ol><li>ハンガーをスワイプして服をながめる</li><li>右上のパレットで<b>クローゼットの見た目</b>を変える</li><li>今日の1着を撮って、ハンガーに掛ける</li></ol><p class="muted">いまはサンプルの服が入っています。</p><button class="btn accent wide" data-act="onbShot"><svg class="ic" viewBox="0 0 24 24"><path d="M3.5 8.5h3.2l1.8-2.6h7l1.8 2.6h3.2v10.6h-17z"/><circle cx="12" cy="13.6" r="3.6"/></svg>今日の1着を撮ってみる</button><button class="btn ghost wide" data-act="onbLater">先にながめる</button></div>`),2100)})();
+ if(!S.onboarded)setTimeout(()=>openSheet(`<div class="onb"><p class="jt" style="color:var(--accent)">Closetteへようこそ</p><h3>開けるたび、<br>主役のクローゼット。</h3><ol><li>ハンガーをスワイプして服をながめる</li><li>右上のパレットで<b>クローゼットの見た目</b>を変える</li><li>手持ちの服の写真をまとめて選んで、ハンガーに掛ける</li></ol><p class="muted">いまはサンプルの服が入っています。</p><button class="btn accent wide" data-act="onbShot"><svg class="ic" viewBox="0 0 24 24"><path d="M3.5 8.5h3.2l1.8-2.6h7l1.8 2.6h3.2v10.6h-17z"/><circle cx="12" cy="13.6" r="3.6"/></svg>服の写真を追加してみる</button><button class="btn ghost wide" data-act="onbLater">先にながめる</button></div>`),2100)})();
 </script>
 </body>
 </html>
