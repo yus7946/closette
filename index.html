@@ -344,6 +344,18 @@ nav.tabs button.on svg{background:var(--ink);color:#fff}
 .nx-v,.sc-strip{border-radius:40px 40px 10px 10px}
 .buy{border-radius:16px;background:linear-gradient(#fbf8f4,#f4eee7)}
 .prop-h{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+/* v11 motion */
+.nav-ind{position:absolute;left:0;top:0;border-radius:14px;background:var(--ink);z-index:0;pointer-events:none;transition:transform .55s cubic-bezier(.3,1.35,.5,1),width .4s var(--ease)}
+nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .5s var(--ease)}@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.stage::after{animation:breathe 7s ease-in-out infinite}@keyframes breathe{0%,100%{opacity:.78}50%{opacity:1}}
+.av-stage::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);opacity:0}
+.av-stage.sweep::after{animation:sweep .9s var(--ease)}@keyframes sweep{0%{transform:translateX(-120%);opacity:1}100%{transform:translateX(120%);opacity:1}}
+.spark{position:fixed;width:7px;height:7px;border-radius:2px;margin:-3px 0 0 -3px;z-index:90;pointer-events:none}
+.fab svg{transition:transform .4s var(--ease)}.fab:active svg{transform:rotate(90deg)}
+.pk{transition:transform .25s var(--ease),box-shadow .25s}.pk:active{transform:scale(.95)}
+.backdrop{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.vdoors{z-index:6}
+@media (prefers-reduced-motion:reduce){.nav-ind{transition:none}.stage::after{animation:none}}
 </style>
 </head>
 <body>
@@ -456,7 +468,7 @@ nav.tabs button.on svg{background:var(--ink);color:#fff}
   </main>
 
   <button class="fab" id="fab" data-act="add" aria-label="アイテムを追加"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <nav class="tabs">
+  <nav class="tabs"><i class="nav-ind"></i>
     <button class="on" data-act="tab" data-v="closet"><svg viewBox="0 0 24 24"><path d="M10 5.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9V9.5M12 9.5l-9 7.5h18z"/></svg>クローゼット</button>
     <button data-act="tab" data-v="dress"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.8" r="2.3"/><path d="M9 8.5h6l-1.3 4 2.8 8.5h-9l2.8-8.5z"/></svg>着せ替え</button>
     <button data-act="tab" data-v="style"><svg viewBox="0 0 24 24"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM18.5 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>コーデ</button>
@@ -794,7 +806,7 @@ async function renderSocial(){if(cur!=='social'||!SB_URL)return;const el=$('#soc
  try{const c=await sb(),{data,error}=await c.from('closet_cards').select('*').order('updated_at',{ascending:false}).limit(40);if(error)throw error;
   const ids=data.map(d=>d.id),prev={};if(ids.length){const r=await c.from('closet_items').select('user_id,photo_path').in('user_id',ids).limit(500);(r.data||[]).forEach(i=>{if(/^[0-9a-f-]{36}\/[\w-]{1,40}\.(webp|png|jpg)$/.test(i.photo_path))(prev[i.user_id]=prev[i.user_id]||[]).push(i.photo_path)})}
   el.innerHTML=myCard()+(data.length?data.map(d=>`<div class="sc" data-act="visit" data-id="${esc(d.id)}"><div class="sc-strip">${(prev[d.id]||[]).slice(0,4).map(p=>`<img src="${pubURL(p)}" loading="lazy" alt="">`).join('')}</div><div class="sc-b"><b>${esc(d.nickname)}</b><small>${+d.item_count||0}点 ・ ♡ ${+d.likes||0}</small>${d.bio?`<p>${esc(d.bio)}</p>`:''}</div></div>`).join('')
-   :'<p class="muted" style="padding:0 20px">まだ公開されたクローゼットはありません。最初の1人になりませんか？</p>')}
+   :'<p class="muted" style="padding:0 20px">まだ公開されたクローゼットはありません。最初の1人になりませんか？</p>');if(G&&!RM)G.from('#socialBox .sc',{y:20,opacity:0,stagger:.06,duration:.5,ease:'power3.out',clearProps:'opacity,transform'})}
  catch(e){console.warn(e);el.innerHTML=myCard()+'<p class="muted" style="padding:0 20px">読み込めませんでした。通信状況を確かめてください</p>'}}
 async function toWebp(src){const im=await loadImg(await (await fetch(src)).blob()),c=toCanvas(im,640);return new Promise(r=>c.toBlob(r,'image/webp',.86))}
 async function pubGo(){const nick=$('#pub-nick').value.trim(),bio=$('#pub-bio').value.trim();if(!nick)return toast('ニックネームを入れてください');
@@ -812,15 +824,31 @@ async function pubGo(){const nick=$('#pub-nick').value.trim(),bio=$('#pub-bio').
 async function pubOff(){try{const c=await sb(),u=await sbUser();const r=await c.from('profiles').update({is_public:false}).eq('id',u.id);if(r.error)throw r.error;S.pub={...S.pub,on:false};save();toast('公開をやめました');renderSocial()}catch(e){console.warn(e);toast('うまくいきませんでした')}}
 function visitHTML(){const {p,its}=VISIT,h=its.filter(i=>HANG.includes(i.cat)).sort(hangSort),s=its.filter(i=>!HANG.includes(i.cat)),fix=x=>x.replace(/data-act="detail"/g,'data-act="ovDetail"');
  return`<div class="visit-h"><button class="cam-x dark" data-act="visitClose" aria-label="戻る">←</button><b>${esc(p.nickname)}さん</b><button class="btn sm ghost like ${VISIT.liked?'on':''}" data-act="like">♡ ${+p.likes||0}</button></div>
- ${p.bio?`<p class="lead">${esc(p.bio)}</p>`:''}<div data-skin="${/^[a-z]{1,16}$/.test(p.skin)?p.skin:'natural'}"><div class="stage"><div class="stage-head"><span class="jt">${esc(p.nickname)}さんのクローゼット</span><span>全${its.length}点</span></div>
+ ${p.bio?`<p class="lead">${esc(p.bio)}</p>`:''}<div data-skin="${/^[a-z]{1,16}$/.test(p.skin)?p.skin:'natural'}"><div class="stage"><div class="doors vdoors"><i></i><i></i></div><div class="stage-head"><span class="jt">${esc(p.nickname)}さんのクローゼット</span><span>全${its.length}点</span></div>
  <div class="rail-wrap"><div class="rail-bar"></div><div class="rail" id="vRail">${fix(h.map(hangHTML).join(''))||'<p class="empty">ハンガーの服はまだありません</p>'}</div></div>
  ${s.length?`<div class="sub jt">バッグ・シューズ・アクセサリー</div><div class="shelf-wrap"><div class="shelf hs">${s.map(i=>`<div class="it" data-act="ovDetail" data-id="${i.id}"><img src="${i.photo}" alt="">${tagH(i)}</div>`).join('')}</div></div>`:''}</div></div>
  <p class="hint">気になる服をタップすると「ほしいもの」に追加できます</p><button class="btn ghost sm" style="margin:18px auto 30px;display:block" data-act="report">このクローゼットを通報する</button>`}
 async function visit(id){try{const c=await sb(),[a,b]=await Promise.all([c.from('closet_cards').select('*').eq('id',id).single(),c.from('closet_items').select('*').eq('user_id',id)]);if(a.error)throw a.error;
   let liked=false;try{const u=await sbUser(),r=await c.from('likes').select('owner_id').eq('user_id',u.id).eq('owner_id',id);liked=!!r.data?.length}catch(e){}
   VISIT={p:a.data,liked,its:(b.data||[]).map(cleanRow).filter(Boolean)};let el=$('#visit');if(!el){el=document.createElement('div');el.id='visit';el.className='visit';document.body.appendChild(el)}
-  el.innerHTML=visitHTML();el.scrollTop=0;dragScroll($('#vRail'));if(G)G.from('#visit .hang,#visit .shelf .it',{y:-30,opacity:0,stagger:.04,duration:.6,ease:'back.out(1.6)',clearProps:'opacity,transform'})}
+  el.innerHTML=visitHTML();el.scrollTop=0;dragScroll($('#vRail'));if(G&&!RM){const d=$$('#visit .vdoors i');G.set(d[0],{transformOrigin:'0% 50%'});G.set(d[1],{transformOrigin:'100% 50%'});G.timeline().from(el,{opacity:0,duration:.25}).to(d[0],{rotateY:-100,duration:1,ease:'power3.inOut'},.25).to(d[1],{rotateY:100,duration:1,ease:'power3.inOut'},.25).to('#visit .vdoors',{autoAlpha:0,duration:.25},1.05).from('#visit .hang,#visit .shelf .it',{y:-30,opacity:0,stagger:.04,duration:.6,ease:'back.out(1.6)',clearProps:'opacity,transform'},.7)}else $('#visit .vdoors')?.remove()}
  catch(e){console.warn(e);toast('開けませんでした')}}
+
+/* ---------- motion ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// little celebration: sparks fly out of an element
+function burst(el,n=14){if(!G||RM||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cs=['#171412','#b4975a','#d9c3a3','#c0563f'];
+ for(let i=0;i<n;i++){const d=document.createElement('i');d.className='spark';d.style.left=cx+'px';d.style.top=cy+'px';d.style.background=cs[i%4];document.body.appendChild(d);
+  const a=Math.random()*Math.PI*2,k=40+Math.random()*60;G.to(d,{x:Math.cos(a)*k,y:Math.sin(a)*k-24,rotate:Math.random()*360,scale:0,duration:.8+Math.random()*.5,ease:'power3.out',onComplete:()=>d.remove()})}}
+// the ink pill under the active tab slides between tabs
+function navInd(){const b=$('nav.tabs button.on svg'),n=$('nav.tabs'),i=$('.nav-ind');if(!b||!i)return;const r=b.getBoundingClientRect(),q=n.getBoundingClientRect();i.style.width=r.width+'px';i.style.height=r.height+'px';i.style.transform=`translate(${r.left-q.left}px,${r.top-q.top}px)`}
+addEventListener('resize',navInd);
+function swish(el){if(!el)return;el.classList.remove('sweep');void el.offsetWidth;el.classList.add('sweep')}
+function animAna(){if(!G||RM||cur!=='season')return;const ring=$('#ana .rg1');if(ring)G.from(ring,{attr:{'stroke-dasharray':'0 400'},duration:1.3,ease:'power3.out'});
+ const sc=$('#ana .ring text');if(sc){const o={v:0},to=+sc.textContent;G.to(o,{v:to,duration:1.3,ease:'power3.out',onUpdate:()=>sc.textContent=Math.round(o.v)})}
+ G.from('#ana .ana-score li b',{width:0,stagger:.08,duration:.9,ease:'power3.out',delay:.15});
+ const big=$('#ana .big');if(big){const o={v:0},to=+big.textContent;G.to(o,{v:to,duration:1.1,ease:'power2.out',delay:.2,onUpdate:()=>big.textContent=Math.round(o.v)})}
+ G.from('#ana .card',{y:22,opacity:0,stagger:.06,duration:.55,ease:'power3.out',clearProps:'opacity,transform'})}
 
 /* ---------- SVG drawing ---------- */
 const L=x=>(100-x).toFixed(1),R=x=>(100+x).toFixed(1);
@@ -976,7 +1004,7 @@ function similar(type,color,ex){const cat=TYPES[type].c;return S.items.filter(i=
 /* ---------- UI helpers ---------- */
 let cur='closet',fCat='all',fSea='all',dSlot='tops',sSea=nextSeason(),FM=null;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
-function openSheet(h){$('#sheet').innerHTML=h;$('#sheet').scrollTop=0;$('#sheet').classList.add('on');$('.backdrop').classList.add('on')}
+function openSheet(h){const sh=$('#sheet'),was=sh.classList.contains('on');sh.innerHTML=h;sh.scrollTop=0;sh.classList.add('on');$('.backdrop').classList.add('on');if(G&&!RM&&!was)G.from([...sh.children].slice(0,10),{y:14,opacity:0,stagger:.03,duration:.45,ease:'power3.out',delay:.1,clearProps:'opacity,transform'})}
 function closeSheet(){$('#sheet').classList.remove('on');$('.backdrop').classList.remove('on');FM=null}
 const chip=(act,k,n,on)=>`<button class="chip ${on?'on':''}" data-act="${act}" data-k="${k}">${n}</button>`;
 const sortKey=it=>{const {h,s,l}=hsl(it.color);return s<.18?400+(1-l)*100:h};
@@ -1009,7 +1037,7 @@ function renderDress(){renderAvatar();$('#avCta').innerHTML=S.profile.photoAv?''
  const list=[...(COSME[dSlot]?S.cosme.filter(i=>i.kind===dSlot):S.items.filter(i=>i.cat===dSlot)),...Object.values(S.virtual).filter(v=>v.cat===dSlot)];
  $('#vbar').innerHTML=Object.values(S.outfit).map(id=>S.virtual[id]).filter(Boolean).map(v=>`<div class="buy" style="margin:8px 12px">${itemSVG(v)}<div style="flex:1;min-width:0"><b>${esc(v.name)}</b><small>試着中（まだ持っていないアイテム）</small><div class="row">${shopBtns(v)}<button class="btn sm" data-act="own" data-id="${v.id}">買った！</button></div></div></div>`).join('');
  $('#picker').innerHTML=list.map(i=>pk(i,S.outfit[dSlot]===i.id,'wear')).join('')||'<p class="muted" style="padding:20px">まだアイテムがありません。クローゼットの＋から追加してね</p>'}
-function renderSeason(){renderAna();renderBoxes();
+function renderSeason(){renderAna();renderBoxes();animAna();
  $('#sSeaChips').innerHTML=SO.map(k=>chip('sSea',k,SEASONS[k]+(k===nextSeason()?'（次の季節）':''),sSea===k)).join('');
  const own=S.items.filter(i=>i.seasons.includes(sSea)),n=SEASONS[sSea],cnt=c=>own.filter(i=>i.cat===c).length;
  $('#bigStat').innerHTML=`${n}に着られるアウターは<b>${cnt('outer')}</b>着。買う前にチェック！`;
@@ -1084,7 +1112,7 @@ function diag(st){if(st===0)QA=[];if(st<3){const [q,os]=QS[st];openSheet(`<p cla
  openSheet(`<p class="jt" style="color:var(--accent)">あなたのカラーは</p><h3 class="sh-title" style="font-size:28px">${x.n}</h3><p style="font-size:14px;line-height:1.7">${x.d}</p><div class="dots" style="margin:14px 0">${x.c.map(c=>`<i style="background:${c[1]};width:30px;height:30px"></i>`).join('')}</div><p class="muted">※かんたん診断です。正確に知りたい場合はプロの診断がおすすめ。</p><button class="btn accent wide" data-act="pcGo">このカラーでコーデを提案</button>`)}
 const R_={closet:renderCloset,dress:renderDress,style:renderStyle,season:renderSeason,social:renderSocial,me:renderMe};
 function renderAll(){Object.values(R_).forEach(f=>f())}
-function go(v){cur=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').style.display=v==='closet'?'':'none';$('#main').scrollTop=0;R_[v]();
+function go(v){cur=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));requestAnimationFrame(navInd);$('#fab').style.display=v==='closet'?'':'none';$('#main').scrollTop=0;R_[v]();
  if(G)G.from(`#v-${v} > *`,{y:14,opacity:0,stagger:.05,duration:.5,ease:'power3.out',clearProps:'all'});if(v==='season')drop('#sRail .hang')}
 
 /* ---------- detail / form ---------- */
@@ -1137,7 +1165,7 @@ function openDoors(){const d=$$('.doors i');if(!G){$('.doors').style.display='no
 const ACT={
  tab:el=>go(el.dataset.v),
  add:()=>openAdd(),addOne:()=>openForm(null,false),addCosme:()=>openForm(null,true),bkSave:()=>bkSave(),
- detail:el=>openDetail(el.dataset.id),
+ detail:el=>{if(G&&!RM&&el.classList.contains('hang'))G.to(el,{keyframes:{rotate:[0,-7,5,-2,0]},duration:.7,ease:'power1.out',clearProps:'transform'});openDetail(el.dataset.id)},
  close:closeSheet,
  tryon:el=>{putOn(S.outfit,getItem(el.dataset.id));save();closeSheet();go('dress')},
  edit:el=>openForm(el.dataset.id),
@@ -1147,9 +1175,9 @@ const ACT={
  cat:el=>{fCat=el.dataset.k;renderCloset();drop('#rail .hang')},
  sea:el=>{fSea=el.dataset.k;renderCloset();drop('#rail .hang')},
  slot:el=>{dSlot=el.dataset.k;renderDress()},
- wear:el=>{const it=getItem(el.dataset.id),s=slotOf(it);if(S.outfit[s]===it.id)delete S.outfit[s];else putOn(S.outfit,it);save();renderDress();if(G)G.from('#avatar',{scale:.97,duration:.5,ease:'back.out(2)',transformOrigin:'50% 100%'})},
+ wear:el=>{const it=getItem(el.dataset.id),s=slotOf(it);if(S.outfit[s]===it.id)delete S.outfit[s];else putOn(S.outfit,it);save();renderDress();swish($('.av-stage'));if(G)G.from('#avatar',{scale:.97,duration:.5,ease:'back.out(2)',transformOrigin:'50% 100%'})},
  undress:()=>{S.outfit={};save();renderDress()},
- wearToday:()=>{const t=iso(new Date());let n=0;Object.values(S.outfit).forEach(id=>{const it=S.items.find(i=>i.id===id);if(it&&it.last!==t){it.wear=(it.wear||0)+1;it.last=t;n++}});save();toast(n?`今日のコーデを記録しました（${n}点）`:'今日はもう記録済みです')},
+ wearToday:el=>{burst(el);swish($('.av-stage'));const t=iso(new Date());let n=0;Object.values(S.outfit).forEach(id=>{const it=S.items.find(i=>i.id===id);if(it&&it.last!==t){it.wear=(it.wear||0)+1;it.last=t;n++}});save();toast(n?`今日のコーデを記録しました（${n}点）`:'今日はもう記録済みです')},
  sSea:el=>{sSea=el.dataset.k;renderSeason();drop('#sRail .hang')},
  check:()=>{const t=$('#c-type').value,c=$('#c-color').value,sim=similar(t,c);$('#checkRes').innerHTML=sim.length?`<div class="warn"><b>ちょっと待って！似た服を${sim.length}点持っています</b><div class="mlist hs" style="padding-left:0">${sim.map(i=>pk(i,false)).join('')}</div></div>`:`<div class="ok"><b>似た服は持っていません。</b><br>新しい仲間としてお迎えOK！</div>`},
  pcol:el=>{S.profile[el.dataset.k]=el.dataset.c;save();applyLook();renderMe()},
@@ -1158,7 +1186,7 @@ const ACT={
  ovDetail:el=>{const it=VISIT?.its.find(i=>i.id===el.dataset.id);if(!it)return;openSheet(`<div class="d-vis"><img class="cut" src="${it.photo}" alt=""></div>${it.brand?`<p class="brand">${esc(it.brand)}</p>`:''}<h3 class="sh-title" style="margin-top:${it.brand?2:12}px">${esc(it.name)}</h3><p class="muted">${TYPES[it.type].n} ・ ${cname(it.color)}${it.size?' ・ '+esc(it.size):''}</p><div class="row" style="padding:14px 0 0">${shopBtns({type:it.type,color:it.color})}</div><button class="btn accent wide" data-act="ovWish" data-id="${it.id}">ほしいものに追加</button>`)},
  ovWish:el=>{const it=VISIT?.its.find(i=>i.id===el.dataset.id);if(it){wishAdd({type:it.type,color:it.color,name:(it.brand?it.brand+'風 ':'')+cname(it.color)+'の'+TYPES[it.type].n});closeSheet()}},
  like:async()=>{if(!VISIT)return;try{const c=await sb(),u=await sbUser(),id=VISIT.p.id;if(VISIT.liked){const r=await c.from('likes').delete().eq('user_id',u.id).eq('owner_id',id);if(r.error)throw r.error;VISIT.p.likes--;VISIT.liked=false}
-  else{const r=await c.from('likes').insert({user_id:u.id,owner_id:id});if(r.error)throw r.error;VISIT.p.likes++;VISIT.liked=true}const b=$('#visit .like');if(b){b.classList.toggle('on',VISIT.liked);b.textContent='♡ '+VISIT.p.likes}}catch(e){console.warn(e);toast('いいねできませんでした')}},
+  else{const r=await c.from('likes').insert({user_id:u.id,owner_id:id});if(r.error)throw r.error;VISIT.p.likes++;VISIT.liked=true}const b=$('#visit .like');if(b){b.classList.toggle('on',VISIT.liked);b.textContent=(VISIT.liked?'♥ ':'♡ ')+VISIT.p.likes;if(VISIT.liked){burst(b,10);if(G)G.fromTo(b,{scale:.8},{scale:1,duration:.45,ease:'back.out(3)'})}}}catch(e){console.warn(e);toast('いいねできませんでした')}},
  report:async()=>{if(!VISIT||!confirm('このクローゼットを不適切な内容として通報しますか？'))return;try{const c=await sb();await sbUser();const r=await c.from('reports').insert({owner_id:VISIT.p.id,reason:'不適切な内容'});if(r.error)throw r.error;toast('通報しました。ご協力ありがとうございます')}catch(e){console.warn(e);toast('通報できませんでした')}},
  nxTry:el=>{const r=NEXT[+el.dataset.i];if(r)tryVirtual(r.v)},nxWish:el=>{const r=NEXT[+el.dataset.i];if(r){wishAdd(r.v);renderAna()}},
  wishV:el=>{const v=S.virtual[el.dataset.id];if(v)wishAdd(v)},wishDel:el=>{S.wish=S.wish.filter(w=>w.id!==el.dataset.id);save();renderAna()},
