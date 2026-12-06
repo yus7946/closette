@@ -307,6 +307,29 @@ nav.tabs button.on::before{content:'';position:absolute;top:0;left:50%;width:22p
 .ana-score{display:flex;gap:16px;align-items:center}.ring{width:108px;height:108px;flex:0 0 auto}.rg0{fill:none;stroke:#ebe5dd;stroke-width:9}.rg1{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round}.ring text{font-family:"Cormorant Garamond",serif;font-size:40px;fill:var(--ink)}.ana-score>div{flex:1}.ana-score .jt{font-size:15px;margin-bottom:6px}.ana-score ul{list-style:none;padding:0;margin:0}.ana-score li{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin:5px 0}.ana-score li i{height:5px;background:#ece6de;border-radius:3px;overflow:hidden}.ana-score li b{display:block;height:100%;background:var(--accent)}.card h3 .big{font-family:"Cormorant Garamond",serif;font-size:40px;margin:0 6px;vertical-align:-4px;font-weight:500}.nx{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.card h3+.nx{border-top:0}.nx-v{width:70px;height:84px;flex:0 0 auto;display:grid;place-items:center;background:linear-gradient(#f1ece5,#e6ded3);border-radius:12px;overflow:hidden}.nx-v svg{width:58px!important;height:74px}.nx-b{flex:1;min-width:0}.nx-b b{font-size:14px}.nx-b em{font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}.nx-b small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}.bar i{display:block}.lg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:11px;color:var(--muted)}.lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}.strip{display:flex;height:34px;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}.strip i{flex:1}.seas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seas div{background:var(--bg);border-radius:10px;padding:8px;font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}.seas b{font-family:"Shippori Mincho",serif;font-size:15px;color:var(--ink);font-weight:500}.seas .ng{color:#b0533c;font-weight:700}.wl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.wl b{flex:1;font-size:13px}.sw-dot{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.box{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}.box-h b{font-size:14px}.box-h small{display:block;font-size:11px;color:var(--muted)}.bx-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.bx-grid .pk{width:auto}.hang.stored{opacity:.35;filter:grayscale(.5)}.hang.stored::after{content:"保管中";position:absolute;left:50%;top:45%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:10px;padding:2px 8px;border-radius:999px;letter-spacing:.1em;white-space:nowrap}.gauge{display:block;height:4px;width:44px;margin:5px auto 0;border-radius:2px;background:rgba(0,0,0,.12);overflow:hidden}.gauge b{display:block;height:100%;background:var(--ink)}.gauge b.low{background:#c0563f}.gauge.big{width:100%;height:8px;margin:6px 0}
 .sc{display:flex;gap:12px;align-items:center;margin:10px 14px;padding:10px;background:var(--surface);border-radius:18px;box-shadow:var(--sh);cursor:pointer}.sc-strip{display:grid;grid-template-columns:repeat(2,44px);grid-auto-rows:52px;gap:4px;background:linear-gradient(#efe9e1,#e2d9cd);border-radius:12px;padding:6px;flex:0 0 auto;min-height:116px}.sc-strip img{width:100%;height:100%;object-fit:contain}.sc-b{flex:1;min-width:0}.sc-b b{font-family:"Shippori Mincho",serif;font-size:16px;font-weight:500}.sc-b small{display:block;font-size:11px;color:var(--muted)}.sc-b p{font-size:12px;margin-top:4px}.visit{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);z-index:35;background:var(--bg);overflow-y:auto}.visit-h{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;background:rgba(244,241,236,.94);backdrop-filter:blur(12px)}.visit-h b{flex:1;font-family:"Shippori Mincho",serif;font-size:18px;font-weight:500}.cam-x.dark{background:rgba(0,0,0,.06);color:var(--ink)}.like.on{background:var(--ink);color:#fff}
 .hang.pht.own img{margin-top:21px}
+/* v9 refinement */
+[hidden]{display:none!important}
+.row .btn.ic-btn{flex:0 0 46px;padding:0}
+header.top{padding:calc(12px + env(safe-area-inset-top)) 20px 4px}
+.logo{font-size:21px;letter-spacing:.42em}.logo small{display:none}
+h2.title::after{content:'';flex:1;height:1px;background:var(--line);align-self:center;margin-left:4px}
+.view.on{animation:vin .5s var(--ease) both}@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+.stage,.av-stage{background:var(--noise,linear-gradient(transparent,transparent)) 0 0/120px 120px,var(--wall)}
+.stage-head{padding:16px 20px 0}
+.stage #seaChips{padding:0 20px;margin:2px 0 0;gap:14px;box-shadow:none}
+.stage #seaChips .chip{color:var(--lab);opacity:.55;font-size:11px;padding:6px 0 5px;font-weight:500}
+.stage #seaChips .chip.on{opacity:1;font-weight:700}.stage #seaChips .chip::after{background:var(--lab);height:1px}
+.av-stage{margin:8px 18px 0;border-radius:200px 200px 26px 26px;height:min(58vh,500px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 0 0 0 8px rgba(255,255,255,.16),inset 0 30px 50px -30px rgba(0,0,0,.18),0 20px 40px -24px rgba(23,20,18,.4)}
+.card,.prop{box-shadow:0 0 0 1px rgba(23,20,18,.06),0 10px 28px -20px rgba(23,20,18,.25);border-radius:18px}
+.pk,.stat,.kv div,.spec div,.pcb,.sc{box-shadow:0 0 0 1px rgba(23,20,18,.06),0 8px 20px -16px rgba(23,20,18,.25)}
+.btn{box-shadow:none}.btn.ghost{border-color:rgba(23,20,18,.16);background:var(--surface)}
+nav.tabs{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));height:62px;padding:0 4px;border-radius:24px;border:1px solid rgba(255,255,255,.7);background:rgba(255,253,249,.84);box-shadow:0 14px 34px -12px rgba(23,20,18,.32)}
+nav.tabs button{gap:2px;font-size:9px;letter-spacing:-.02em;white-space:nowrap;color:#9a938b;min-width:0}
+nav.tabs button.on{color:var(--ink)}nav.tabs button.on::before{display:none}
+nav.tabs svg{width:40px;height:28px;padding:3px 10px;border-radius:14px;transition:background .35s var(--ease),color .35s var(--ease)}
+nav.tabs button.on svg{background:var(--ink);color:#fff}
+.fab{bottom:calc(var(--nav) + 26px + env(safe-area-inset-bottom))}
+.sheet{box-shadow:0 -20px 50px -20px rgba(23,20,18,.3)}
 </style>
 </head>
 <body>
@@ -335,9 +358,8 @@ nav.tabs button.on::before{content:'';position:absolute;top:0;left:50%;width:22p
   <main id="main">
     <section class="view on" id="v-closet">
       <div class="chips" id="catChips"></div>
-      <div class="chips" id="seaChips"></div>
       <div class="stage">
-        <div class="stage-head"><span class="jt">わたしのクローゼット</span><span id="count"></span></div>
+        <div class="stage-head"><span class="jt">わたしのクローゼット</span><span id="count"></span></div><div class="chips" id="seaChips"></div>
         <div class="rail-wrap"><div class="rail-bar"></div><div class="rail" id="rail"></div></div>
         <div class="sub jt">バッグ・シューズ・アクセサリー</div>
         <div class="shelf-wrap"><div class="shelf hs" id="shelf"></div></div>
@@ -353,7 +375,7 @@ nav.tabs button.on::before{content:'';position:absolute;top:0;left:50%;width:22p
       <div class="av-stage"><svg id="avatar" viewBox="-75 6 350 505"></svg></div>
       <p class="btype" id="btype"></p><div id="avCta"></div>
       <div id="vbar"></div>
-      <div class="row"><button class="btn sm ghost" data-act="undress">ぜんぶ脱ぐ</button><button class="btn sm ghost" data-act="share">シェア</button><button class="btn sm" data-act="wearToday">今日これを着る</button></div>
+      <div class="row"><button class="btn sm ghost" data-act="undress">ぜんぶ脱ぐ</button><button class="btn sm ghost ic-btn" data-act="share" aria-label="今日のコーデをシェア"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4M5 12.5V20h14v-7.5"/></svg></button><button class="btn sm" data-act="wearToday">今日これを着る</button></div>
       <div class="chips" id="slotChips"></div>
       <div class="hs" id="picker"></div>
     </section>
@@ -363,7 +385,7 @@ nav.tabs button.on::before{content:'';position:absolute;top:0;left:50%;width:22p
       <p class="lead">手持ちの服から、シーンとパーソナルカラーに合わせて提案。「あと1着」も見つかります。</p>
       <div class="chips" id="sceneChips"></div>
       <div id="pcBanner"></div>
-      <div class="row"><button class="btn accent" data-act="suggest">別のコーデを提案する</button></div>
+      <div class="row"><button class="btn ghost" data-act="suggest"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg>別のコーデを提案する</button></div>
       <div id="props"></div>
       <p class="muted" style="padding:0 18px">※購入ボタンは外部ショップの検索結果に移動します</p>
     </section>
@@ -582,7 +604,7 @@ function enhance(o){const w=o.width,h=o.height,x=o.getContext('2d'),im=x.getImag
  for(let y=2;y<h-2;y++)for(let X=2;X<w-2;X++){const p=y*w+X,i=p*4;if(!d[i+3])continue;if(d[i+3]<240||a[p-2]<40||a[p+2]<40||a[p-2*w]<40||a[p+2*w]<40){const l=(d[i]+d[i+1]+d[i+2])/3;d[i]=l+(d[i]-l)*.35;d[i+1]=l+(d[i+1]-l)*.35;d[i+2]=l+(d[i+2]-l)*.35}}
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=(d[i]-128)*1.07+132,g=(d[i+1]-128)*1.07+132,b=(d[i+2]-128)*1.07+132,l=(r+g+b)/3;d[i]=l+(r-l)*1.1;d[i+1]=l+(g-l)*1.1;d[i+2]=l+(b-l)*1.1}
  x.putImageData(im,0,0)}
-function makeTex(){const c=document.createElement('canvas');c.width=c.height=80;const x=c.getContext('2d'),im=x.createImageData(80,80);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*38}x.putImageData(im,0,0);$('#texImg').setAttribute('href',c.toDataURL())}
+function makeTex(){const c=document.createElement('canvas');c.width=c.height=80;const x=c.getContext('2d'),im=x.createImageData(80,80);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*38}x.putImageData(im,0,0);$('#texImg').setAttribute('href',c.toDataURL());const q=document.createElement('canvas');q.width=q.height=120;const qx=q.getContext('2d'),qi=qx.createImageData(120,120);for(let i=0;i<qi.data.length;i+=4){const v=Math.random()<.5?0:255;qi.data[i]=qi.data[i+1]=qi.data[i+2]=v;qi.data[i+3]=Math.random()*12}qx.putImageData(qi,0,0);document.documentElement.style.setProperty('--noise',`url(${q.toDataURL()})`)}
 function applyLook(){const a=$('#app'),h=HANGERS[S.hanger&&S.hanger!=='auto'?S.hanger:SKIN_HG[S.skin]],sk=MANQ,hr=S.profile.hair;a.dataset.skin=S.skin;a.style.setProperty('--hgw',h.w);
  [['hg0',h.c[0]],['hg1',h.c[1]],['hg2',h.c[2]],['sk0',shade(sk,-.1)],['sk1',shade(sk,.07)],['sk2',shade(sk,-.13)],['fk0',shade(sk,.07)],['fk1',shade(sk,-.05)],['hr0',shade(hr,.2)],['hr1',hr],['hr2',shade(hr,-.28)]].forEach(([id,c])=>$('#'+id).setAttribute('stop-color',c))}
 
