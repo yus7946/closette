@@ -330,6 +330,20 @@ nav.tabs svg{width:40px;height:28px;padding:3px 10px;border-radius:14px;transiti
 nav.tabs button.on svg{background:var(--ink);color:#fff}
 .fab{bottom:calc(var(--nav) + 26px + env(safe-area-inset-bottom))}
 .sheet{box-shadow:0 -20px 50px -20px rgba(23,20,18,.3)}
+/* v10 per-screen polish: the arch (fitting-room mirror) is the shared frame */
+.d-vis{border-radius:150px 150px 20px 20px;background:var(--noise,linear-gradient(transparent,transparent)) 0 0/120px 120px,linear-gradient(#efe9e1,#e0d6c9);min-height:270px;padding:26px 16px 16px}
+.d-meta .chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--muted);background:var(--surface)}.d-meta .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.d-meta .chip::after{display:none}
+.sheet .row .btn{white-space:nowrap;padding-left:10px;padding-right:10px;letter-spacing:.04em}
+.ba{background:none;padding:0;gap:8px;align-items:stretch}.ba figure{flex:1;background:var(--noise,linear-gradient(transparent,transparent)) 0 0/120px 120px,linear-gradient(#efe9e1,#e1d7ca);border-radius:90px 90px 14px 14px;padding:16px 4px 8px}
+.ba .plus{align-self:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+.its{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin:12px 0}.its .th{background:linear-gradient(#f4efe9,#e9e2d8);border-radius:28px 28px 10px 10px;padding:8px 4px 5px;text-align:center;cursor:pointer;min-width:0}
+.its .th img,.its .th svg{height:54px;width:auto;max-width:100%;display:block;margin:0 auto;object-fit:contain}.its .th small{display:block;font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.hs .pk{width:92px}.pk img,.pk svg{height:80px}.pk{border-radius:30px 30px 12px 12px;padding-top:10px}.pk span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35;min-height:2.7em;font-size:10px}
+.me-top svg{width:118px;height:190px;border-radius:70px 70px 14px 14px;background:var(--noise,linear-gradient(transparent,transparent)) 0 0/120px 120px,var(--wall)}
+.nums input{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;padding:8px 2px}.nums label{letter-spacing:.08em}
+.nx-v,.sc-strip{border-radius:40px 40px 10px 10px}
+.buy{border-radius:16px;background:linear-gradient(#fbf8f4,#f4eee7)}
+.prop-h{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -1056,7 +1070,7 @@ const miniAv=o=>{const {outer,...r}=o;return`<svg viewBox="${avBox(S.profile,tru
 function renderProps(){const sc=SCENES[scene],pc=PC[S.profile.pc];
  $('#props').innerHTML=PROPS.length?PROPS.map((p,i)=>`<article class="prop"><div class="prop-h"><span class="jt">コーデ ${i+1}</span><b>${sc.n} ・ ${SEASONS[curSeason()]}</b></div>
  <div class="ba"><figure>${miniAv(p.o)}<figcaption>手持ちだけで</figcaption></figure>${p.v?`<span class="plus">+1</span><figure>${miniAv(p.o2)}<figcaption>1着買い足すと</figcaption></figure>`:''}</div>
- <div class="its">${Object.values(p.o).map(getItem).filter(x=>x&&x.cat!=='cosme').map(x=>`<span>${esc(x.name)}</span>`).join('')}</div><p class="why">${p.why}</p>
+ <div class="its">${Object.values(p.o).map(getItem).filter(x=>x&&x.cat!=='cosme').map(x=>`<span class="th" data-act="detail" data-id="${x.id}">${itemVis(x)}<small>${esc(x.name)}</small></span>`).join('')}</div><p class="why">${p.why}</p>
  ${p.v?`<div class="buy"><div data-act="detail" data-id="${p.v.id}" style="cursor:pointer">${itemSVG(p.v)}</div><div style="flex:1;min-width:0"><b>＋ ${esc(p.v.name)}</b><small>${pc?pc.n+'の得意色':'着回しやすい色'}「${p.v.cn}」で、もっと${sc.mood}雰囲気に</small><div class="row">${shopBtns(p.v)}</div></div></div>`:''}
  <div class="row" style="padding:8px 0 0"><button class="btn sm ghost" data-act="useProp" data-i="${i}" data-w="0">このコーデを着る</button>${p.v?`<button class="btn sm" data-act="useProp" data-i="${i}" data-w="1">+1で試着する</button>`:''}</div></article>`).join('')
  :'<div class="card"><h3>服がまだ足りないみたい</h3><p class="muted">今の季節に着られるトップスとボトムス（またはワンピース）を登録すると提案できます。</p></div>';
