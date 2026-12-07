@@ -356,6 +356,23 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 .backdrop{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .vdoors{z-index:6}
 @media (prefers-reduced-motion:reduce){.nav-ind{transition:none}.stage::after{animation:none}}
+/* v12 realism: the closet is a lit niche with depth */
+.stage{padding-bottom:30px}
+.room{position:absolute;inset:0;z-index:-1;pointer-events:none}.room i{position:absolute;display:block}
+.r-l,.r-r{top:0;bottom:0;width:22px}
+.r-l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.17),rgba(0,0,0,.06));clip-path:polygon(0 0,100% 26px,100% calc(100% - 30px),0 100%)}
+.r-r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.17),rgba(0,0,0,.06));clip-path:polygon(0 26px,100% 0,100% 100%,0 calc(100% - 30px))}
+.r-c{top:0;left:0;right:0;height:26px;background:linear-gradient(rgba(0,0,0,.11),rgba(0,0,0,.03));clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,22px 100%)}
+.r-led{top:26px;left:22px;right:22px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,246,226,.95) 6%,rgba(255,246,226,.95) 94%,transparent);box-shadow:0 0 12px 3px rgba(255,236,200,.6),0 26px 60px 14px rgba(255,240,214,.28)}
+.r-f{left:0;right:0;bottom:0;height:30px;background:var(--shelf);clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 100%,0 100%);filter:brightness(.9) saturate(.9)}
+.stage-head{padding:34px 32px 0}.stage #seaChips{padding:0 32px}.rail{padding:16px 32px 44px}.sub{padding:6px 32px 4px}.shelf{padding-left:32px;padding-right:32px}
+.rail-bar{left:22px;right:22px;top:20px;height:6px;border-radius:3px;background-image:linear-gradient(180deg,rgba(255,255,255,.75) 0 22%,transparent 45%,rgba(0,0,0,.15) 85%),var(--rail);box-shadow:0 6px 8px -2px rgba(0,0,0,.28)}
+.rail-bar::before{left:-2px}.rail-bar::after{right:-2px}
+.shelf-wrap::before{content:'';position:absolute;left:22px;right:22px;bottom:24px;height:12px;background:var(--shelf);filter:brightness(1.12);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 100%,0 100%)}
+.shelf-wrap::after{left:22px;right:22px}
+.shelf .it::after{content:'';position:absolute;left:10%;right:10%;bottom:-4px;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.3),transparent);z-index:-1}
+.hang.pht img{filter:drop-shadow(0 10px 8px rgba(0,0,0,.2)) drop-shadow(0 2px 2px rgba(0,0,0,.12)) drop-shadow(10px 24px 18px rgba(40,25,10,.16))}
+.hang svg{filter:drop-shadow(0 6px 5px rgba(0,0,0,.14)) drop-shadow(8px 20px 14px rgba(40,25,10,.13))}
 </style>
 </head>
 <body>
@@ -373,6 +390,8 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 <linearGradient id="lac" x1="0" x2="1"><stop offset="0" stop-color="#121113"/><stop offset=".3" stop-color="#4a484e"/><stop offset=".55" stop-color="#1b1a1d"/><stop offset="1" stop-color="#0d0c0e"/></linearGradient>
 <pattern id="rib" width="3" height="8" patternUnits="userSpaceOnUse"><rect width="1.1" height="8" fill="#000" opacity=".08"/></pattern>
 <pattern id="twill" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="1" height="3" fill="#fff" opacity=".09"/></pattern>
+<linearGradient id="vol" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".22" stop-color="#000" stop-opacity=".04"/><stop offset=".42" stop-color="#fff" stop-opacity=".12"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+<filter id="gsh" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.4" flood-color="#000" flood-opacity=".3"/></filter>
 <pattern id="tex" width="40" height="40" patternUnits="userSpaceOnUse"><image id="texImg" width="40" height="40"/></pattern>
 </defs></svg>
 
@@ -385,6 +404,7 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
     <section class="view on" id="v-closet">
       <div class="chips" id="catChips"></div>
       <div class="stage">
+        <div class="room"><i class="r-c"></i><i class="r-l"></i><i class="r-r"></i><i class="r-led"></i><i class="r-f"></i></div>
         <div class="stage-head"><span class="jt">わたしのクローゼット</span><span id="count"></span></div><div class="chips" id="seaChips"></div>
         <div class="rail-wrap"><div class="rail-bar"></div><div class="rail" id="rail"></div></div>
         <div class="sub jt">バッグ・シューズ・アクセサリー</div>
@@ -571,8 +591,8 @@ function finishCut(c,src){const w=c.width,h=c.height,cx=c.getContext('2d'),im=cx
  const t=ang?trimA(o):o;enhance(t);return{url:t.toDataURL('image/png'),color:hex([r/n,g/n,b/n]),cut:true,cv:t,hg:hook||hgGuess(t)}}
 function hgGuess(o){const w=o.width,h=o.height,d=o.getContext('2d').getImageData(0,0,w,h).data,row=f=>{const y=Math.min(h-1,Math.round(h*f));let a=-1,b=-1,n=0;for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>100){if(a<0)a=x;b=x;n++}return{s:a<0?0:(b-a+1)/w,c:a<0?.5:(a+b)/2/w,f:a<0?1:n/(b-a+1)}};
  const t=row(.01);if(!(t.s>0&&t.s<.25&&Math.abs(t.c-.5)<.12))return false;for(const f of[.05,.07,.09,.11]){const r=row(f);if(r.s>.25&&r.f<.62)return true}return false}
-function checkHg(){const its=S.items.filter(i=>i.photo&&i.cut&&HANG.includes(i.cat)&&i.hg===undefined);if(!its.length)return;
- Promise.all(its.map(async i=>{try{i.hg=hgGuess(toCanvas(await loadImg(await (await fetch(i.photo)).blob()),400))}catch(e){i.hg=false}})).then(()=>{save();renderCloset()})}
+function checkHg(){const its=S.items.filter(i=>i.photo&&i.cut&&((HANG.includes(i.cat)&&i.hg===undefined)||!i.ar));if(!its.length)return;
+ Promise.all(its.map(async i=>{try{const c=toCanvas(await loadImg(await (await fetch(i.photo)).blob()),400);i.ar=+(c.height/c.width).toFixed(3);if(i.hg===undefined&&HANG.includes(i.cat))i.hg=hgGuess(c)}catch(e){if(i.hg===undefined)i.hg=false}})).then(()=>{save();renderAll()})}
 function trimA(o){const w=o.width,h=o.height,d=o.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<=x0)return o;const t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;t.getContext('2d').drawImage(o,-x0,-y0);return t}
 
@@ -613,11 +633,11 @@ async function bulk(files){const bk=BK={res:[]},samp=S.items.some(i=>i.sample),m
  <button class="btn accent wide" id="bkGo" data-act="bkSave" disabled>クローゼットに掛ける</button><p class="muted" style="margin-top:8px">種類がちがうときは選び直してください。ブランドやサイズは、あとで服をタップすると追加できます。</p>`);
  for(let i=0;i<files.length;i++){if(BK!==bk||!$('#bk'+i))return;const el=$('#bk'+i),st=el.querySelector('small');el.classList.add('on');st.textContent='仕上げ中…';msg(`${i+1} / ${files.length} 枚目を仕上げています`);
   try{const d=await makeCutout(files[i],m=>msg(`${i+1} / ${files.length}：${m}`));const ty=d.cut?await guessType(d.cv,m=>msg(m)):'tee';if(BK!==bk||!$('#bk'+i))return;
-   bk.res[i]={url:d.url,color:d.color,cut:d.cut,type:ty,hg:d.hg};el.querySelector('.bk-img').innerHTML=`<img src="${d.url}" alt="">`;const s=el.querySelector('select');s.value=ty;s.disabled=false;st.textContent=d.cut?cname(d.color):'切り抜きなしで使います';el.className='bk done'}
+   bk.res[i]={url:d.url,color:d.color,cut:d.cut,type:ty,hg:d.hg,ar:d.cv?+(d.cv.height/d.cv.width).toFixed(3):0};el.querySelector('.bk-img').innerHTML=`<img src="${d.url}" alt="">`;const s=el.querySelector('select');s.value=ty;s.disabled=false;st.textContent=d.cut?cname(d.color):'切り抜きなしで使います';el.className='bk done'}
   catch(e){console.warn(e);st.textContent='読み込めませんでした';el.className='bk ng'}}
  const n=bk.res.filter(Boolean).length,g=$('#bkGo');msg(n?`${n}着の仕上げが終わりました。種類を確かめて、クローゼットに掛けましょう`:'読み込める写真がありませんでした');if(g&&n){g.disabled=false;g.textContent=`クローゼットに掛ける（${n}着）`}}
 function bkSave(){const bk=BK;if(!bk)return;const add=[];
- bk.res.forEach((d,i)=>{if(!d)return;const ty=$(`[data-bk="${i}"]`)?.value||d.type;add.push({id:uid(),type:ty,cat:TYPES[ty].c,color:d.color,name:cname(d.color)+'の'+TYPES[ty].n,brand:'',size:'',seasons:[...(TSEA[ty]||SO)],care:[],photo:d.url,cut:d.cut,hg:!!d.hg,tagPhoto:'',price:'',bought:'',memo:'',wear:0,last:null})});
+ bk.res.forEach((d,i)=>{if(!d)return;const ty=$(`[data-bk="${i}"]`)?.value||d.type;add.push({id:uid(),type:ty,cat:TYPES[ty].c,color:d.color,name:cname(d.color)+'の'+TYPES[ty].n,brand:'',size:'',seasons:[...(TSEA[ty]||SO)],care:[],photo:d.url,cut:d.cut,hg:!!d.hg,ar:d.ar||0,tagPhoto:'',price:'',bought:'',memo:'',wear:0,last:null})});
  if(!add.length)return toast('追加できる写真がありません');
  if($('#bkClr')?.checked){S.items=S.items.filter(i=>!i.sample);for(const k in S.outfit)if(!getItem(S.outfit[k]))delete S.outfit[k];PROPS=[]}
  S.items.push(...add);BK=null;save();closeSheet();fCat='all';fSea='all';go('closet');toast(`${add.length}着をクローゼットに掛けました`);
@@ -639,7 +659,7 @@ let PM=null;const MPV='0.10.35';
 async function detectPose(c){if(!PM){const m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/vision_bundle.mjs`),fs=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/wasm`);
   PM=await m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'IMAGE',numPoses:1})}
  const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');x.fillStyle='#eeeeee';x.fillRect(0,0,t.width,t.height);x.drawImage(c,0,0);
- const l=PM.detect(t).landmarks?.[0];if(!l)return null;const P=i=>[l[i].x*c.width,l[i].y*c.height];return{ls:P(11),rs:P(12),lh:P(23),rh:P(24),la:P(27),ra:P(28)}}
+ const l=PM.detect(t).landmarks?.[0];if(!l)return null;const P=i=>[l[i].x*c.width,l[i].y*c.height];return{ls:P(11),rs:P(12),lh:P(23),rh:P(24),la:P(27),ra:P(28),le:P(13),re:P(14),lw:P(15),rw:P(16)}}
 const estimateLm=(w,h)=>{const c=w/2,u=h*.1;return{est:1,ls:[c-u,h*.19],rs:[c+u,h*.19],lh:[c-u*.6,h*.5],rh:[c+u*.6,h*.5],la:[c-u*.4,h*.95],ra:[c+u*.4,h*.95]}};
 function cropAlpha(c,max){const w=c.width,h=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,w,h),d=im.data;let x0=w,y0=h,x1=0,y1=0;
  for(let p=0,i=3;i<d.length;i+=4,p++){const a=d[i];d[i]=a<90?0:a>190?255:(a-90)*2.55;if(d[i]>40){const X=p%w,Y=(p/w)|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}}
@@ -651,10 +671,14 @@ function segM(lm,P,up){const sc=mid(lm.ls,lm.rs),hc=mid(lm.lh,lm.rh),ac=mid(lm.l
  const sxL=(sx+Math.abs(lm.lh[0]-lm.rh[0])/(2*P.H*.55))/2,sy=(ac[1]-hc[1])/238;return`matrix(${sxL} 0 0 ${sy} ${hc[0]-100*sxL} ${hc[1]-250*sy})`}
 const avS=lm=>{const sc=mid(lm.ls,lm.rs);return[sc,(mid(lm.la,lm.ra)[1]-sc[1])/378]};
 function avBox(p,mini){const b=mini?[28,10,144,500]:[-75,6,350,505],A=p.useAv&&p.photoAv;if(!A)return b.join(' ');const [sc,s]=avS(A.lm);return[sc[0]+(b[0]-100)*s,sc[1]+(b[1]-110)*s,b[2]*s,b[3]*s].map(v=>v.toFixed(1)).join(' ')}
+// forearms (elbow→wrist + hand) cut from the person's photo and laid over short-sleeve tops and dresses
+function arms(o,A){const L=A.lm;if(!L.le||!L.lw||L.est||o.outer)return'';const top=['tops','dress'].map(k=>o[k]&&getItem(o[k])).find(Boolean);if(!top||!['tee','blouse','dress'].includes(top.type))return'';
+ const w=Math.abs(L.ls[0]-L.rs[0])*.075,seg=(e,r)=>{const dx=r[0]-e[0],dy=r[1]-e[1],n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,px=-uy*w,py=ux*w,ex=r[0]+ux*w*1.6,ey=r[1]+uy*w*1.6;return`M${e[0]+px},${e[1]+py} L${ex+px*1.1},${ey+py*1.1} L${ex-px*1.1},${ey-py*1.1} L${e[0]-px},${e[1]-py} Z`},id='a'+(++MSEQ);
+ return`<clipPath id="${id}"><path d="${seg(L.le,L.lw)} ${seg(L.re,L.rw)}"/></clipPath><image href="${A.url}" width="${A.w}" height="${A.h}" clip-path="url(#${id})"/>`}
 function photoAvatar(o,p,meas){const A=p.photoAv,P=bodyP(p),tU=segM(A.lm,P,1),tL=segM(A.lm,P,0),[sc,s]=avS(A.lm);
  const wear=(k,t)=>{const x=o[k]&&getItem(o[k]);return x?`<g transform="${t}">${x.cut&&x.photo&&!x.flat?photoOn(x,P):garment(x.type,x.color,P,true)}</g>`:''};
  return`<ellipse cx="${A.w/2}" cy="${A.h*.992}" rx="${A.w*.34}" ry="${A.h*.012}" fill="rgba(0,0,0,.16)"/><image href="${A.url}" width="${A.w}" height="${A.h}"/>`
-  +wear('shoes',tL)+wear('bottoms',tL)+wear('tops',tU)+wear('dress',tU)+wear('outer',tU)+wear('acc',tU)+wear('bag',tU)
+  +wear('shoes',tL)+wear('bottoms',tL)+wear('tops',tU)+wear('dress',tU)+wear('outer',tU)+arms(o,A)+wear('acc',tU)+wear('bag',tU)
   +(meas?`<g transform="matrix(${s} 0 0 ${s} ${sc[0]-100*s} ${sc[1]-110*s})">${measG(p,P)}</g>`:'')}
 
 
@@ -824,7 +848,7 @@ async function pubGo(){const nick=$('#pub-nick').value.trim(),bio=$('#pub-bio').
 async function pubOff(){try{const c=await sb(),u=await sbUser();const r=await c.from('profiles').update({is_public:false}).eq('id',u.id);if(r.error)throw r.error;S.pub={...S.pub,on:false};save();toast('公開をやめました');renderSocial()}catch(e){console.warn(e);toast('うまくいきませんでした')}}
 function visitHTML(){const {p,its}=VISIT,h=its.filter(i=>HANG.includes(i.cat)).sort(hangSort),s=its.filter(i=>!HANG.includes(i.cat)),fix=x=>x.replace(/data-act="detail"/g,'data-act="ovDetail"');
  return`<div class="visit-h"><button class="cam-x dark" data-act="visitClose" aria-label="戻る">←</button><b>${esc(p.nickname)}さん</b><button class="btn sm ghost like ${VISIT.liked?'on':''}" data-act="like">♡ ${+p.likes||0}</button></div>
- ${p.bio?`<p class="lead">${esc(p.bio)}</p>`:''}<div data-skin="${/^[a-z]{1,16}$/.test(p.skin)?p.skin:'natural'}"><div class="stage"><div class="doors vdoors"><i></i><i></i></div><div class="stage-head"><span class="jt">${esc(p.nickname)}さんのクローゼット</span><span>全${its.length}点</span></div>
+ ${p.bio?`<p class="lead">${esc(p.bio)}</p>`:''}<div data-skin="${/^[a-z]{1,16}$/.test(p.skin)?p.skin:'natural'}"><div class="stage"><div class="doors vdoors"><i></i><i></i></div><div class="room"><i class="r-c"></i><i class="r-l"></i><i class="r-r"></i><i class="r-led"></i><i class="r-f"></i></div><div class="stage-head"><span class="jt">${esc(p.nickname)}さんのクローゼット</span><span>全${its.length}点</span></div>
  <div class="rail-wrap"><div class="rail-bar"></div><div class="rail" id="vRail">${fix(h.map(hangHTML).join(''))||'<p class="empty">ハンガーの服はまだありません</p>'}</div></div>
  ${s.length?`<div class="sub jt">バッグ・シューズ・アクセサリー</div><div class="shelf-wrap"><div class="shelf hs">${s.map(i=>`<div class="it" data-act="ovDetail" data-id="${i.id}"><img src="${i.photo}" alt="">${tagH(i)}</div>`).join('')}</div></div>`:''}</div></div>
  <p class="hint">気になる服をタップすると「ほしいもの」に追加できます</p><button class="btn ghost sm" style="margin:18px auto 30px;display:block" data-act="report">このクローゼットを通報する</button>`}
@@ -860,7 +884,13 @@ function symPath(st,segs){const P=p=>`${L(p[0])},${p[1]}`,Q=p=>`${R(p[0])},${p[1
 function photoOn(x,P){const {S:s,H}=P,t=x.type;let b,al='xMidYMin';
  switch(x.cat){case'tops':b=[100-(s+17),98,2*(s+17),165];break;case'outer':b=[100-(s+19),96,2*(s+19),t==='coat'?330:178];break;case'dress':b=[100-(H+20),98,2*(H+20),280];break;
   case'bottoms':b=['pants','wide'].includes(t)?[100-(H+10),186,2*(H+10),300]:[100-(H+22),186,2*(H+22),176];break;case'shoes':b=[74,470,52,34];al='xMidYMax';break;case'bag':b=[100+s-8,248,48,60];break;default:b=[86,100,28,38]}
- return`<image href="${x.photo}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" preserveAspectRatio="${al} meet"/>`}
+ const id='g'+(++MSEQ);let img;
+ if(x.ar&&al==='xMidYMin'){const rw=Math.min(b[2],b[3]/x.ar),rh=rw*x.ar,cx=b[0]+(b[2]-rw)/2,c=x.hg?rh*.12:0;
+  img=`<image href="${x.photo}" x="${cx.toFixed(1)}" y="${(b[1]-c).toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" clip-path="url(#${id}c)"/>`;
+  img=`<clipPath id="${id}c"><rect x="${b[0]-30}" y="${b[1]}" width="${b[2]+60}" height="${b[3]+40}"/></clipPath>`+img}
+ else img=`<image href="${x.photo}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" preserveAspectRatio="${al} meet"/>`;
+ return`<g filter="url(#gsh)">${img}</g><mask id="${id}m" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-300" y="-100" width="800" height="800">${img}</mask><rect x="${b[0]}" y="${b[1]-10}" width="${b[2]}" height="${b[3]+20}" fill="url(#vol)" mask="url(#${id}m)"/>`}
+let MSEQ=0;
 const ln=(d,o=.16,w=1)=>`<path d="${d}" fill="none" stroke="rgba(30,15,5,${o})" stroke-width="${w}" stroke-linecap="round"/>`;
 // soft fold shadow (two layered strokes, no filter so it stays light on phones) and soft highlight
 const fd=(d,o=.16,w=2.4)=>`<path d="${d}" fill="none" stroke="#1e0c00" stroke-opacity="${(o*.4).toFixed(3)}" stroke-width="${(w*2.2).toFixed(1)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#1e0c00" stroke-opacity="${(o*.75).toFixed(3)}" stroke-width="${(w*.8).toFixed(1)}" stroke-linecap="round"/>`;
@@ -1235,7 +1265,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='cos-lif
  if(t.id==='f-photo'&&t.files[0]&&FM){const f=t.files[0],fm=FM,inp='<input type="file" accept="image/*" id="f-photo" hidden>';fm._busy=true;
   $('#phMain').innerHTML=`<img src="${URL.createObjectURL(f)}" style="opacity:.45">${inp}`;$('#procMsg').innerHTML='<div class="proc">背景を切り抜いています…</div>';
   const d=await makeCutout(f,m=>{const e=$('#procMsg .proc');if(e)e.textContent=m});fm._busy=false;if(FM!==fm)return;
-  FM.photo=d.url;FM.cut=d.cut;FM.hg=!!d.hg;$('#phMain').innerHTML=`<img src="${d.url}" style="object-fit:contain;background:#f4efe9">${inp}`;$('#procMsg').innerHTML='';setColor(d.color);let ty=FM.type;if(d.cut){ty=await guessType(d.cv,m=>{const e=$('#procMsg');if(e)e.innerHTML=`<div class="proc">${m}</div>`});if(FM!==fm)return;$('#procMsg').innerHTML='';FM.type=ty;const s=$('#f-type');if(s)s.value=ty;updPrev()}
+  FM.photo=d.url;FM.cut=d.cut;FM.hg=!!d.hg;FM.ar=d.cv?+(d.cv.height/d.cv.width).toFixed(3):0;$('#phMain').innerHTML=`<img src="${d.url}" style="object-fit:contain;background:#f4efe9">${inp}`;$('#procMsg').innerHTML='';setColor(d.color);let ty=FM.type;if(d.cut){ty=await guessType(d.cv,m=>{const e=$('#procMsg');if(e)e.innerHTML=`<div class="proc">${m}</div>`});if(FM!==fm)return;$('#procMsg').innerHTML='';FM.type=ty;const s=$('#f-type');if(s)s.value=ty;updPrev()}
   toast(d.cut?`切り抜き完了・${TYPES[ty].n}・${cname(d.color)}`:'うまく切り抜けなかったので、写真をそのまま使います')}
  if((t.id==='av-photo'||t.id==='av-pick')&&t.files[0]){const f=t.files[0];t.value='';camClose();buildAv(f)}
  if(t.id==='c-photo'&&t.files[0]){const d=await imgData(t.files[0],300);$('#c-color').value=d.color;$('#cColTxt').textContent=cname(d.color);$('#cPh').innerHTML=`<img src="${d.url}"><input type="file" accept="image/*" id="c-photo" hidden>`}
@@ -1244,7 +1274,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='cos-lif
 /* ---------- boot ---------- */
 (async()=>{let d=null;try{d=await DB.get('state')}catch(_){}S=d&&d.items?d:seed();S.profile={...DEFP,...S.profile};S.outfit=S.outfit||{};S.virtual=S.virtual||{};S.boxes=S.boxes||[];S.wish=S.wish||[];S.items.forEach(i=>{if(i.sample&&i.hg===undefined&&i.photo)i.hg=SHG.some(n=>i.photo.includes(n))});if(!SB_URL)$('[data-v="social"]').style.display='none';
  if(!S.sv){if(S.items.some(i=>i.sample)){const n=seed();S.items=[...S.items.filter(i=>!i.sample),...n.items];for(const k in S.outfit)if(!getItem(S.outfit[k]))delete S.outfit[k];if(!S.outfit.tops&&!S.outfit.dress)Object.assign(S.outfit,{tops:n.outfit.tops,bottoms:n.outfit.bottoms});for(const k of['bag','shoes'])if(!S.outfit[k])S.outfit[k]=n.outfit[k];S.virtual={};PROPS=[]}S.sv=2;save()}
- makeTex();applyLook();renderAll();checkHg();go('closet');['#rail','#sRail','#shelf','#vanity','#picker'].forEach(s=>dragScroll($(s)));requestAnimationFrame(swing);openDoors();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ makeTex();applyLook();renderAll();checkHg();if(S.profile.photoAv&&!S.profile.photoAv.lm.le&&!S.profile.photoAv.lm.est)loadImg(S.profile.photoAv.url).then(im=>detectPose(toCanvas(im,4000))).then(l=>{if(l){Object.assign(S.profile.photoAv.lm,{le:l.le,re:l.re,lw:l.lw,rw:l.rw});save();renderAll()}}).catch(()=>{});go('closet');['#rail','#sRail','#shelf','#vanity','#picker'].forEach(s=>dragScroll($(s)));requestAnimationFrame(swing);openDoors();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
  if(!S.onboarded)setTimeout(()=>openSheet(`<div class="onb"><p class="jt" style="color:var(--accent)">Closetteへようこそ</p><h3>開けるたび、<br>主役のクローゼット。</h3><ol><li>ハンガーをスワイプして服をながめる</li><li>自分の全身を撮って、<b>あなた自身のアバター</b>を作る</li><li>手持ちの服の写真をまとめて選んで、ハンガーに掛ける</li></ol><p class="muted">いまはサンプルの服が入っています。</p><button class="btn accent wide" data-act="onbAv"><svg class="ic" viewBox="0 0 24 24"><path d="M3.5 8.5h3.2l1.8-2.6h7l1.8 2.6h3.2v10.6h-17z"/><circle cx="12" cy="13.6" r="3.6"/></svg>自分のアバターを作る</button><button class="btn ghost wide" data-act="onbShot">服の写真を追加する</button><button class="btn ghost wide" data-act="onbLater">先にながめる</button></div>`),2100)})();
 </script>
 </body>
