@@ -475,6 +475,14 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 .sf-c button img,.sf-c button svg{height:52px;width:auto;max-width:100%;display:block;margin:0 auto;object-fit:contain}.sf-c small{display:block;font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .sf-c button.on{box-shadow:0 0 0 2px var(--ink)}.sf-c .none{display:grid;place-items:center;color:var(--muted);border-radius:10px}
 .sf-new{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--accent);font-size:11.5px;text-align:left;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* v21 size notebook */
+.szr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.szr>b{width:62px;flex:0 0 auto;font-size:12px;font-weight:600}
+.szi{width:38px;height:44px;flex:0 0 auto;display:grid;place-items:center;border-radius:14px 14px 6px 6px;background:linear-gradient(#f4efe9,#e9e2d8);overflow:hidden;cursor:pointer}.szi img,.szi svg{max-width:34px;max-height:40px;width:auto;height:auto}
+.szm{flex:1;display:flex;flex-wrap:wrap;gap:4px;min-width:0}.szm i{font-style:normal;font-size:10.5px;background:#efe9e1;border-radius:6px;padding:2px 6px}.szm i.none{background:none;color:var(--muted);padding:0}
+.szb{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:12px}.szb b{font-family:'Cormorant Garamond','Shippori Mincho',serif;font-size:14px;min-width:90px}.szb em{font-style:normal;font-weight:700}
+.szin{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.szres{margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(#fbf8f4,#f4eee7)}.szrec{font-size:14px;margin:0 0 8px}.szrec b{font-family:'Cormorant Garamond',serif;font-size:26px;margin:0 4px}
+.szall{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.szall span{border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:12px;font-weight:600;background:var(--surface)}.szall span.on{background:var(--ink);color:#fff;border-color:var(--ink)}.szall small{display:block;font-size:9px;font-weight:400;opacity:.7}
 </style>
 </head>
 <body>
@@ -588,6 +596,7 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
         <div class="fl" hidden>肌の色<div class="sw" id="skinCol"></div></div>
         <div class="fl" hidden>髪の色<div class="sw" id="hairCol"></div></div>
       </div>
+      <div id="sizeBox"></div>
       <div class="card"><h3>パーソナルカラー</h3><div class="pcs" id="pcCards"></div><button class="btn ghost wide" data-act="diag">パーソナルカラー診断（顔写真でも）</button></div>
       <div class="card"><h3>クローゼットの見た目</h3><div id="skinBox"></div></div>
       <div class="card prem"><h3>Closette プレミアム（準備中）</h3>
@@ -1249,6 +1258,47 @@ function selfieShow(){const M=MSF,U=rankBy(M.cu,['tops','dress','outer']),Lw=ran
  openSheet(`<h3 class="sh-title">今日の服、これですか？</h3><div class="sf-top"><img src="${t.toDataURL('image/jpeg',.82)}" alt=""><p class="muted">${M.pose?'体の位置から上半身と下半身の色を読み取り、近い色の服を選びました。':'体の位置が読み取れなかったので、写真の中央あたりの色で探しました。'}違うときはタップで選び直してください。</p></div>
  ${row('上半身',M.cu,U,M.selU,'U')}${row('下半身',M.cl,Lw,M.selL,'L')}<button class="btn accent wide" data-act="sfSave">今日のコーデとして記録</button>`)}
 
+
+/* ---------- size notebook: your best-fit garment's measurements as the yardstick for online size charts ---------- */
+const FIT={tops:['着丈','身幅','肩幅','袖丈'],outer:['着丈','身幅','肩幅','袖丈'],dress:['着丈','身幅','肩幅','ウエスト'],pants:['ウエスト','ヒップ','股上','股下','わたり幅'],skirt:['ウエスト','ヒップ','総丈'],shoes:['サイズ']};
+const FITN={tops:'トップス',outer:'アウター',dress:'ワンピース',pants:'パンツ',skirt:'スカート',shoes:'靴'};
+const LEN=['着丈','袖丈','股上','股下','総丈'],ALIAS={'身丈':'着丈','スカート丈':'総丈','ワタリ':'わたり幅','わたり':'わたり幅','裾まで':'総丈','足長':'サイズ'};
+const grp=i=>i.cat==='bottoms'?(['pants','wide'].includes(i.type)?'pants':'skirt'):FIT[i.cat]?i.cat:null;
+function sizeCard(){const by={};S.items.filter(i=>i.brand&&i.size&&!i.sample).forEach(i=>{const b=i.brand.trim(),g=FITN[grp(i)]||CATS[i.cat];(by[b]=by[b]||{})[g]=(by[b][g]||new Set()).add(i.size)});
+ const fit=S.fit||{};
+ return`<div class="card"><h3>サイズ手帳</h3><p class="muted">一番しっくりくる服の実寸を基準にして、通販の採寸表と比べられます。</p>
+ <button class="btn accent wide" data-act="sizeCmp">通販の採寸表と比べる</button>
+ <p class="fl">ベストフィットの実寸</p>${Object.keys(FIT).map(g=>{const it=fit[g]&&getItem(fit[g]);return`<div class="szr"><b>${FITN[g]}</b>${it&&it.meas?`<span class="szi" data-act="measEdit" data-id="${it.id}">${itemVis(it)}</span><span class="szm">${FIT[g].filter(f=>it.meas[f]).map(f=>`<i>${f} ${it.meas[f]}</i>`).join('')||'<i>未入力</i>'}</span>`:`<span class="szm"><i class="none">まだありません</i></span>`}<button class="btn sm ghost" data-act="measPick" data-g="${g}">${it?'変更':'登録'}</button></div>`}).join('')}
+ <p class="fl">ブランド別のマイサイズ</p>${Object.keys(by).length?Object.entries(by).map(([b,m])=>`<div class="szb"><b>${esc(b)}</b><span>${Object.entries(m).map(([g,ss])=>`${g} <em>${[...ss].map(esc).join('・')}</em>`).join('　')}</span></div>`).join(''):'<p class="muted">服にブランドとサイズを登録すると、ここに自動でまとまります</p>'}</div>`}
+function measPick(g){const cand=S.items.filter(i=>grp(i)===g&&!i.virtual);openSheet(`<h3 class="sh-title">${FITN[g]}のベストフィット</h3><p class="muted">一番しっくりくる1着を選んで、実寸を入れます。</p>${cand.length?`<div class="bx-grid">${cand.map(i=>`<div class="pk" data-act="measEdit" data-id="${i.id}" data-base="1">${itemVis(i)}<span>${esc(i.name)}</span></div>`).join('')}</div>`:'<p class="muted">この種類の服がまだ登録されていません</p>'}`)}
+function measEdit(id,base){const it=getItem(id),g=grp(it);if(!g)return;const m=it.meas||{},isB=(S.fit||{})[g]===id;
+ openSheet(`<h3 class="sh-title">実寸を記録</h3><p class="muted">${esc(it.name)} ・ 平らな所に置いて、cmで測ります</p><div class="d-vis" style="min-height:150px">${itemVis(it)}</div>
+ <div class="szin">${FIT[g].map(f=>`<label class="fl">${f}<input type="number" inputmode="decimal" step="0.5" data-meas="${f}" value="${m[f]??''}" placeholder="${g==='shoes'?'23.5':'cm'}"></label>`).join('')}</div>
+ <p class="muted" style="margin-top:6px">${g==='shoes'?'普段はいている靴のサイズ（cm）':'身幅は脇の下の幅、着丈は首の付け根から裾まで、ウエストはベルト部分を平置きした幅（周囲ならそのままでもOK）'}</p>
+ <label class="fl"><input type="checkbox" id="ms-base" ${isB||base||!(S.fit||{})[g]?'checked':''}> この服を${FITN[g]}の基準にする</label><button class="btn accent wide" data-act="measSave" data-id="${id}">保存する</button>`)}
+// paste parser: "着丈62 身幅50" or a size table (header with labels, rows starting with S/M/L…)
+function parseMeas(text){const t=text.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/ｃｍ|cm/gi,' '),labels=[...new Set(Object.values(FIT).flat())],re=new RegExp(`(${[...labels,...Object.keys(ALIAS)].join('|')})`,'g'),norm=l=>ALIAS[l]||l,lines=t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),out=[];
+ const hi=lines.findIndex(l=>(l.match(re)||[]).length>=2&&!/\d/.test(l.replace(re,'')));
+ if(hi>=0){const hd=lines[hi].match(re).map(norm).filter((h,i)=>!(i===0&&h==='サイズ'));for(const l of lines.slice(hi+1)){const sz=(l.match(/^(XXS|XS|XXL|XL|S|M|L|F|フリー|FREE|\d{1,2}(?:\.\d)?号?|\d{2}(?=\s))/i)||[])[0],nums=(l.replace(sz||'','').match(/\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length>=Math.min(2,hd.length)){const v={};hd.forEach((h,i)=>{if(nums[i]!=null)v[h]=nums[i]});out.push({size:sz||'—',v})}}}
+ if(!out.length)lines.forEach(l=>{const v={};let m;const r=new RegExp(`(${[...labels,...Object.keys(ALIAS)].join('|')})\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)`,'g');while((m=r.exec(l)))v[norm(m[1])]=+m[2];if(Object.keys(v).length){const sz=(l.match(/^(XXS|XS|XXL|XL|S|M|L|F|フリー|FREE)\b/i)||[])[0];out.push({size:sz||'—',v})}});
+ if(out.length>1&&out.every(o=>o.size==='—')){const v=Object.assign({},...out.map(o=>o.v));return[{size:'—',v}]}return out}
+function cmpOne(g,base,v){const W=['身幅','ウエスト','ヒップ','わたり幅','肩幅'],rows=[];let tot=0,n=0,half=false;
+ for(const f of FIT[g]){if(base[f]==null||v[f]==null)continue;let p=v[f];if(W.includes(f)&&f!=='肩幅'&&p/base[f]>1.6){p=p/2;half=true}const d=+(p-base[f]).toFixed(1),a=Math.abs(d),isL=LEN.includes(f);
+  const w=a<=1?'ほぼ同じ':d>0?(a<=3?(isL?'少し長め':'少しゆったり'):(isL?'長め':'大きめ')):(a<=3?(isL?'少し短め':'少しタイト'):(isL?'短め':'小さめ'));rows.push({f,d,w});tot+=a*(W.includes(f)?1.5:1);n++}
+ return{rows,score:n?tot/n:99,half}}
+function sizeCmp(g){g=g||Object.keys(S.fit||{}).find(k=>getItem(S.fit[k]))||'tops';const it=(S.fit||{})[g]&&getItem(S.fit[g]);
+ openSheet(`<h3 class="sh-title">採寸表と比べる</h3><div class="ppl">${Object.keys(FIT).map(k=>`<button class="${k===g?'on':''}" data-act="sizeCmpG" data-g="${k}">${FITN[k]}</button>`).join('')}</div>
+ ${it&&it.meas?`<div class="szr"><span class="szi">${itemVis(it)}</span><span class="szm">${FIT[g].filter(f=>it.meas[f]).map(f=>`<i>${f} ${it.meas[f]}</i>`).join('')}</span></div>
+  <label class="fl">商品ページの採寸表を貼り付け<textarea id="sz-tx" rows="5" class="selltx" placeholder="例）\nサイズ 着丈 身幅 肩幅 袖丈\nS 60 48 39 57\nM 62 50 40 58\n\nまたは：着丈62 身幅50 肩幅40"></textarea></label>
+  <p class="muted">スクショしか無いときは、写真アプリの「テキスト認識」（iPhone）や「Googleレンズ」（Android）で文字をコピーして貼り付けられます。</p>
+  <button class="btn accent wide" data-act="sizeGo" data-g="${g}">比べる</button><div id="szRes"></div>`
+ :`<p class="muted" style="margin-top:10px">${FITN[g]}の基準になる服の実寸がまだありません。一番しっくりくる1着の実寸を入れると比べられます。</p><button class="btn accent wide" data-act="measPick" data-g="${g}">基準の服を登録する</button>`}`)}
+function sizeGo(g){const it=getItem(S.fit[g]),list=parseMeas($('#sz-tx').value||'');if(!list.length){$('#szRes').innerHTML='<p class="tpo">採寸の数字を読み取れませんでした。「着丈62 身幅50」のように、項目名と数字を入れてください。</p>';return}
+ if(g==='shoes')list.forEach(o=>{if(o.v['サイズ']==null&&parseFloat(o.size))o.v['サイズ']=parseFloat(o.size)});const R=list.map(o=>({...o,...cmpOne(g,it.meas,o.v)})).filter(r=>r.rows.length);if(!R.length){$('#szRes').innerHTML='<p class="tpo">基準の服と同じ項目が見つかりませんでした。</p>';return}
+ const best=R.reduce((a,b)=>b.score<a.score?b:a),many=R.length>1;
+ $('#szRes').innerHTML=`<div class="szres">${many?`<p class="szrec">おすすめは <b>${esc(best.size)}</b></p><div class="szall">${R.map(r=>`<span class="${r===best?'on':''}">${esc(r.size)}<small>差 ${r.score.toFixed(1)}</small></span>`).join('')}</div>`:`<p class="szrec">${best.score<=1.2?'基準の服と<b>ほぼ同じ</b>サイズ感':best.score<=3?'基準の服より<b>少し違う</b>サイズ感':'基準の服と<b>かなり違う</b>サイズ感'}</p>`}
+ <ul class="bj-r">${best.rows.map(r=>`<li class="${Math.abs(r.d)<=1?'ok':Math.abs(r.d)<=3?'mid':'ng'}"><i>${Math.abs(r.d)<=1?'✓':Math.abs(r.d)<=3?'△':'!'}</i>${r.f} ${r.d>0?'+':''}${r.d}cm（${r.w}）</li>`).join('')}</ul>${best.half?'<p class="muted">※ウエストなどは周囲の数値と判断して、半分にして比べました</p>':''}</div>`}
+
 /* ---------- SVG drawing ---------- */
 const L=x=>(100-x).toFixed(1),R=x=>(100+x).toFixed(1);
 const F=(d,c,tx)=>`<path d="${d}" fill="${c}" stroke="${shade(c,-.35)}" stroke-opacity=".5" stroke-width=".7" stroke-linejoin="round"/><path d="${d}" fill="url(#shd)"/><path d="${d}" fill="url(#lit)"/>${tx?`<path d="${d}" fill="url(#${tx})"/>`:''}<path d="${d}" fill="url(#tex)"/>`;
@@ -1457,7 +1507,7 @@ function renderSeason(){renderAna();renderSecond();renderManne();renderCare();re
  if(!$('#c-type').options.length)$('#c-type').innerHTML=Object.entries(CATS).map(([c,cn])=>`<optgroup label="${cn}">${Object.entries(TYPES).filter(([,t])=>t.c===c).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</optgroup>`).join('');
  $('#cColTxt').textContent=cname($('#c-color').value);
 }
-function renderMe(){const p=S.profile;
+function renderMe(){const p=S.profile;$('#sizeBox').innerHTML=sizeCard();
  $('#nums').innerHTML=[['height','身長'],['weight','体重'],['bust','バスト'],['waist','ウエスト'],['hip','ヒップ']].map(([k,n])=>`<label>${n}<input type="number" inputmode="decimal" data-p="${k}" value="${p[k]}"></label>`).join('');
  $('#showW').checked=!!p.showW;
  $('#skinCol').innerHTML=SKINC.map(c=>`<button class="swc ${p.skin===c?'on':''}" style="background:${c}" data-act="pcol" data-k="skin" data-c="${c}"></button>`).join('');
@@ -1546,7 +1596,7 @@ function openDetail(id){const it=getItem(id);if(!it)return;const C=it.cat==='cos
  <p class="fl" style="margin-top:0">洗い方</p><div class="care">${it.care.length?it.care.map(k=>`<span>${CARE[k]}</span>`).join(''):'<span>未登録</span>'}</div>
  ${it.tagPhoto?`<img class="tagimg" src="${it.tagPhoto}" alt="洗濯タグ">`:''}${it.memo?`<p style="margin-top:10px;font-size:13px">${esc(it.memo)}</p>`:''}`}
  ${it.virtual?`<div class="row" style="padding:14px 0 0">${shopBtns(it)}<button class="btn sm ghost" data-act="wishV" data-id="${id}">ほしいもの</button></div><div class="row" style="padding:8px 0 0"><button class="btn ghost" data-act="tryon" data-id="${id}">着せてみる</button><button class="btn accent" data-act="own" data-id="${id}">買った！しまう</button></div>`
- :`<div class="row" style="padding:14px 0 0"><button class="btn" data-act="tryon" data-id="${id}">着せてみる</button><button class="btn ghost" data-act="edit" data-id="${id}">編集</button><button class="btn ghost" data-act="del" data-id="${id}">削除</button></div>${it.photo&&it.cut&&HANG.includes(it.cat)?`<button class="btn sm ghost wide" data-act="hgTog" data-id="${id}">${it.hg?'アプリのハンガーに掛ける':'ハンガーが二重に見えるときはこちら'}</button>`:''}${C?'':`<button class="btn sm ghost wide" data-act="second" data-id="${id}">売る・貸す・手放す</button>`}`}`)}
+ :`<div class="row" style="padding:14px 0 0"><button class="btn" data-act="tryon" data-id="${id}">着せてみる</button><button class="btn ghost" data-act="edit" data-id="${id}">編集</button><button class="btn ghost" data-act="del" data-id="${id}">削除</button></div>${it.photo&&it.cut&&HANG.includes(it.cat)?`<button class="btn sm ghost wide" data-act="hgTog" data-id="${id}">${it.hg?'アプリのハンガーに掛ける':'ハンガーが二重に見えるときはこちら'}</button>`:''}${C?'':`<button class="btn sm ghost wide" data-act="second" data-id="${id}">売る・貸す・手放す</button>`}${grp(it)?`<button class="btn sm ghost wide" data-act="measEdit" data-id="${id}">${it.meas?'実寸を見る・直す（サイズ手帳）':'実寸を記録する（サイズ手帳）'}</button>`:''}`}`)}
 function blank(c){return c?{cat:'cosme',kind:'lip',color:'#c25b6e',name:'',brand:''}:{type:'knit',color:'#c7b8e0',name:'',brand:'',seasons:[nextSeason()],care:[],photo:'',tagPhoto:'',price:'',bought:'',memo:''}}
 function openForm(id,cosme){const it=id&&getItem(id);FM=it?JSON.parse(JSON.stringify(it)):blank(cosme);FM._c=it?it.cat==='cosme':!!cosme;FM._new=!it;drawForm()}
 function drawForm(){const f=FM,C=f._c;
@@ -1603,6 +1653,8 @@ const ACT={
  check:()=>{const t=$('#c-type').value,c=$('#c-color').value,sim=similar(t,c);$('#checkRes').innerHTML=sim.length?`<div class="warn"><b>ちょっと待って！似た服を${sim.length}点持っています</b><div class="mlist hs" style="padding-left:0">${sim.map(i=>pk(i,false)).join('')}</div></div>`:`<div class="ok"><b>似た服は持っていません。</b><br>新しい仲間としてお迎えOK！</div>`},
  pcol:el=>{S.profile[el.dataset.k]=el.dataset.c;save();applyLook();renderMe()},
  camIntro:()=>camIntro(),
+ sizeCmp:()=>sizeCmp(),sizeCmpG:el=>sizeCmp(el.dataset.g),sizeGo:el=>sizeGo(el.dataset.g),measPick:el=>measPick(el.dataset.g),measEdit:el=>measEdit(el.dataset.id,el.dataset.base),
+ measSave:el=>{const it=getItem(el.dataset.id);if(!it)return;const m={};$$('#sheet [data-meas]').forEach(i=>{if(i.value!=='')m[i.dataset.meas]=+i.value});it.meas=m;if($('#ms-base')?.checked){S.fit=S.fit||{};S.fit[grp(it)]=it.id}save();closeSheet();renderMe();toast('実寸を保存しました')},
  selfieStart:()=>selfieStart(),
  sfSel:el=>{if(!MSF)return;MSF['sel'+el.dataset.s]=el.dataset.id;el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
  sfSave:el=>{if(!MSF)return;const o={},u=MSF.selU&&getItem(MSF.selU),l=MSF.selL&&getItem(MSF.selL);if(u)o[u.cat==='dress'?'dress':u.cat==='outer'?'outer':'tops']=u.id;if(l&&!o.dress)o.bottoms=l.id;
