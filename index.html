@@ -373,6 +373,14 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 .shelf .it::after{content:'';position:absolute;left:10%;right:10%;bottom:-4px;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.3),transparent);z-index:-1}
 .hang.pht img{filter:drop-shadow(0 10px 8px rgba(0,0,0,.2)) drop-shadow(0 2px 2px rgba(0,0,0,.12)) drop-shadow(10px 24px 18px rgba(40,25,10,.16))}
 .hang svg{filter:drop-shadow(0 6px 5px rgba(0,0,0,.14)) drop-shadow(8px 20px 14px rgba(40,25,10,.13))}
+/* v13 personal color + makeup */
+.drp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.drp button{border:0;background:var(--surface);border-radius:90px 90px 14px 14px;padding:8px 8px 10px;cursor:pointer;box-shadow:0 0 0 1px var(--line);transition:transform .2s var(--ease)}
+.drp button:active{transform:scale(.97)}.drp img{width:100%;border-radius:82px 82px 8px 8px;display:block}.drp span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;margin-top:8px}.drp i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.pcsw{display:flex;flex-wrap:wrap;gap:6px 10px;margin:6px 0 4px}.pcsw span{display:flex;align-items:center;gap:5px;font-size:11.5px}.pcsw i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.pcskin{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:12px}.pcskin i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.pcskin small{color:var(--muted)}
+.pcmk{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}.pcmk b{font-size:12px;font-weight:600}.pcmk .pcsw{margin:2px 0}
+.mk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:linear-gradient(#fbf6f2,#f5ede6)}.mk b{font-size:12px;width:100%;font-family:'Shippori Mincho',serif;font-weight:500}
+.mk span{display:flex;align-items:center;gap:5px;font-size:11.5px}.mk i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.mk em{font-style:normal;font-size:9.5px;background:var(--ink);color:#fff;border-radius:999px;padding:1px 6px}.mk a{font-size:11.5px;color:var(--accent);margin-left:auto}
 </style>
 </head>
 <body>
@@ -392,6 +400,7 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 <pattern id="twill" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="1" height="3" fill="#fff" opacity=".09"/></pattern>
 <linearGradient id="vol" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".22" stop-color="#000" stop-opacity=".04"/><stop offset=".42" stop-color="#fff" stop-opacity=".12"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
 <filter id="gsh" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.4" flood-color="#000" flood-opacity=".3"/></filter>
+<filter id="mkb" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation=".7"/></filter><filter id="mkc" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5"/></filter>
 <pattern id="tex" width="40" height="40" patternUnits="userSpaceOnUse"><image id="texImg" width="40" height="40"/></pattern>
 </defs></svg>
 
@@ -477,7 +486,7 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
         <div class="fl" hidden>肌の色<div class="sw" id="skinCol"></div></div>
         <div class="fl" hidden>髪の色<div class="sw" id="hairCol"></div></div>
       </div>
-      <div class="card"><h3>パーソナルカラー</h3><div class="pcs" id="pcCards"></div><button class="btn ghost wide" data-act="diag">30秒でかんたん診断</button></div>
+      <div class="card"><h3>パーソナルカラー</h3><div class="pcs" id="pcCards"></div><button class="btn ghost wide" data-act="diag">パーソナルカラー診断（顔写真でも）</button></div>
       <div class="card"><h3>クローゼットの見た目</h3><div id="skinBox"></div></div>
       <div class="card prem"><h3>Closette プレミアム（準備中）</h3>
         <ul><li>AIスタイリストにチャットで相談（「明日のデート何着る？」）</li><li>プロのスタイリストに相談</li><li>限定クローゼットスキン</li></ul>
@@ -677,7 +686,7 @@ function arms(o,A){const L=A.lm;if(!L.le||!L.lw||L.est||o.outer)return'';const t
  return`<clipPath id="${id}"><path d="${seg(L.le,L.lw)} ${seg(L.re,L.rw)}"/></clipPath><image href="${A.url}" width="${A.w}" height="${A.h}" clip-path="url(#${id})"/>`}
 function photoAvatar(o,p,meas){const A=p.photoAv,P=bodyP(p),tU=segM(A.lm,P,1),tL=segM(A.lm,P,0),[sc,s]=avS(A.lm);
  const wear=(k,t)=>{const x=o[k]&&getItem(o[k]);return x?`<g transform="${t}">${x.cut&&x.photo&&!x.flat?photoOn(x,P):garment(x.type,x.color,P,true)}</g>`:''};
- return`<ellipse cx="${A.w/2}" cy="${A.h*.992}" rx="${A.w*.34}" ry="${A.h*.012}" fill="rgba(0,0,0,.16)"/><image href="${A.url}" width="${A.w}" height="${A.h}"/>`
+ return`<ellipse cx="${A.w/2}" cy="${A.h*.992}" rx="${A.w*.34}" ry="${A.h*.012}" fill="rgba(0,0,0,.16)"/><image href="${A.url}" width="${A.w}" height="${A.h}"/>`+mkup(o,A)
   +wear('shoes',tL)+wear('bottoms',tL)+wear('tops',tU)+wear('dress',tU)+wear('outer',tU)+arms(o,A)+wear('acc',tU)+wear('bag',tU)
   +(meas?`<g transform="matrix(${s} 0 0 ${s} ${sc[0]-100*s} ${sc[1]-110*s})">${measG(p,P)}</g>`:'')}
 
@@ -728,7 +737,7 @@ async function buildAv(src){openSheet(`<h3 class="sh-title">アバターを作�
    out=toCanvas(await loadImg(res),1400)}catch(e){console.warn(e);msg('簡易モードで切り抜いています…');out=floodCut(c0)}
   {const x=out.getContext('2d'),im=x.getImageData(0,0,out.width,out.height);keepMain(im.data,out.width,out.height);x.putImageData(im,0,0)}
   const cut=cropAlpha(out,1000);msg('体の位置を読み取っています…');let lm=null;try{lm=await detectPose(cut)}catch(e){console.warn('pose failed',e)}
-  S.profile.photoAv={url:cut.toDataURL('image/png'),w:cut.width,h:cut.height,lm:lm||estimateLm(cut.width,cut.height)};S.profile.useAv=true;PROPS=[];save();closeSheet();go('dress');renderAll();
+  let face=null;if(lm){msg('顔の位置を読み取っています…');try{face=await faceOnAvatar(cut,lm)}catch(e){console.warn(e)}}S.profile.photoAv={url:cut.toDataURL('image/png'),w:cut.width,h:cut.height,lm:lm||estimateLm(cut.width,cut.height),face};S.profile.useAv=true;PROPS=[];save();closeSheet();go('dress');renderAll();
   toast(lm?'あなたのアバターができました':'アバターができました（体の位置は推定です）')}catch(e){console.warn(e);closeSheet();toast('写真を読み込めませんでした')}}
 
 
@@ -873,6 +882,71 @@ function animAna(){if(!G||RM||cur!=='season')return;const ring=$('#ana .rg1');if
  G.from('#ana .ana-score li b',{width:0,stagger:.08,duration:.9,ease:'power3.out',delay:.15});
  const big=$('#ana .big');if(big){const o={v:0},to=+big.textContent;G.to(o,{v:to,duration:1.1,ease:'power2.out',delay:.2,onUpdate:()=>big.textContent=Math.round(o.v)})}
  G.from('#ana .card',{y:22,opacity:0,stagger:.06,duration:.55,ease:'power3.out',clearProps:'opacity,transform'})}
+
+
+/* ---------- personal color: face-photo skin analysis + drape test (like a pro session) ---------- */
+const PCX={
+ spring:{sea:'スプリング',metal:'ゴールド',hair:'明るめのブラウン・オレンジブラウン',lip:[['ピーチピンク','#f3a08f'],['コーラル','#f07b62'],['オレンジレッド','#d9563f']],cheek:[['ピーチ','#f6a98e'],['コーラル','#f38c78']],eye:[['ゴールドベージュ','#d9b27c'],['ライトブラウン','#b5835a']],avoid:[['ブラック','#1c1c1e'],['グレー','#8d8f95'],['青みピンク','#d6789f']]},
+ summer:{sea:'サマー',metal:'シルバー・プラチナ',hair:'アッシュブラウン・ローズブラウン',lip:[['ベビーピンク','#e9a1b4'],['ローズピンク','#d9708e'],['ラズベリー','#b8506f']],cheek:[['ラベンダーピンク','#dba3c4'],['ローズ','#e892a8']],eye:[['ラベンダー','#b4a3cf'],['グレージュ','#a69c98']],avoid:[['オレンジ','#e8862f'],['マスタード','#c9a13b'],['こげ茶','#5a3d2b']]},
+ autumn:{sea:'オータム',metal:'マットゴールド・ブロンズ',hair:'ダークブラウン・カーキブラウン',lip:[['キャメルベージュ','#c08562'],['テラコッタ','#b85a3e'],['ブリックレッド','#93392f']],cheek:[['オレンジブラウン','#d0825e'],['テラコッタ','#c4714f']],eye:[['ブロンズ','#9a6b3e'],['カーキ','#857a4a']],avoid:[['パステルピンク','#f2c4d3'],['真っ白','#ffffff'],['蛍光色','#d23cc0']]},
+ winter:{sea:'ウィンター',metal:'シルバー・ホワイトゴールド',hair:'ブラック・ブルーブラック',lip:[['フューシャピンク','#d02f7c'],['真紅','#b31b34'],['ボルドー','#6e1a33']],cheek:[['クールピンク','#e48bb0'],['ローズピンク','#d9608a']],eye:[['シルバーグレー','#9fa2ab'],['プラム','#6e3f5e']],avoid:[['ベージュ','#d9c3a3'],['オレンジ','#e8862f'],['くすみカラー','#a99c8e']]}};
+const LIP_O=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],LIP_I=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
+let FL=null,PCD=null;
+async function faceLm(c){if(!FL){const m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/vision_bundle.mjs`),fs=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/wasm`);
+  FL=await m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'IMAGE',numFaces:1})}
+ const r=FL.detect(c).faceLandmarks?.[0];return r?r.map(p=>[p.x*c.width,p.y*c.height]):null}
+const toLab=([r,g,b])=>{const f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},R=f(r),G=f(g),B=f(b),q=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,X=q((R*.4124+G*.3576+B*.1805)/.95047),Y=q(R*.2126+G*.7152+B*.0722),Z=q((R*.0193+G*.1192+B*.9505)/1.08883);return[116*Y-16,500*(X-Y),200*(Y-Z)]};
+const clamp1=v=>Math.max(-1,Math.min(1,v));
+// skin color from cheeks/forehead, after a mild white balance from near-white pixels (wall, shirt)
+function skinTone(c,L){const x=c.getContext('2d'),all=x.getImageData(0,0,c.width,c.height).data,fw=Math.hypot(L[454][0]-L[234][0],L[454][1]-L[234][1]),r=Math.max(2,fw*.04);let w=[0,0,0],wn=0;
+ for(let i=0;i<all.length;i+=16){const m=Math.max(all[i],all[i+1],all[i+2]),n=Math.min(all[i],all[i+1],all[i+2]);if(m>205&&m-n<38){w[0]+=all[i];w[1]+=all[i+1];w[2]+=all[i+2];wn++}}
+ const g=wn>60?w.map(v=>{const l=(w[0]+w[1]+w[2])/3;return Math.min(1.12,Math.max(.9,l/v))}):[1,1,1];let s=[0,0,0],n=0;
+ for(const k of[50,101,205,280,330,425,151,9]){const d=x.getImageData(Math.round(L[k][0]-r),Math.round(L[k][1]-r),Math.round(r*2),Math.round(r*2)).data;for(let i=0;i<d.length;i+=4){s[0]+=d[i];s[1]+=d[i+1];s[2]+=d[i+2];n++}}
+ const rgb=s.map((v,i)=>Math.min(255,v/n*g[i])),[l,a,b]=toLab(rgb);return{rgb,l,a,b,h:Math.atan2(b,a)*180/Math.PI,c:Math.hypot(a,b),fw}}
+function pcStart(){openSheet(`<h3 class="sh-title">パーソナルカラー診断</h3><p class="muted">イエベ（黄み肌）かブルベ（青み肌）か、さらに春・夏・秋・冬の4タイプに分けて、似合う服の色とメイクの色がわかります。</p>
+ <label class="addc">${CAM_IC}<span><b>顔写真で診断する（おすすめ）</b><small>肌の色を分析したあと、プロの診断と同じ「色布を当てて比べる」テストを3問</small></span><input type="file" accept="image/*" capture="user" id="pc-photo" hidden></label>
+ <ol class="tips"><li><b>自然光の下で</b>窓ぎわなど明るい場所。暖色の電球の下は避ける</li><li><b>できればすっぴん</b>ファンデーションやチークで肌の色が変わるため</li><li><b>白い壁や白い服と一緒に</b>写真の色かぶりを補正しやすくなります</li></ol>
+ <p class="muted">写真はこの端末の中だけで分析し、保存も送信もしません。</p><button class="btn ghost wide" data-act="diagQ">質問だけで診断する（30秒）</button>`)}
+async function pcPhoto(file){openSheet('<h3 class="sh-title">顔を分析しています</h3><div class="proc" id="pcMsg">顔を見つけるAIを準備中…</div>');
+ try{const c=toCanvas(await loadImg(file),900),L=await faceLm(c);if(!L){closeSheet();return toast('顔が見つかりませんでした。正面から明るく撮ってみてください')}
+  const sk=skinTone(c,L),fw=sk.fw,xs=L.map(p=>p[0]),x0=Math.max(0,Math.min(...xs)-fw*.35),x1=Math.min(c.width,Math.max(...xs)+fw*.35),y0=Math.max(0,L[10][1]-fw*.45),y1=Math.min(c.height,L[152][1]+fw*.75);
+  PCD={c,L,sk,crop:[x0,y0,x1-x0,y1-y0],chin:L[152][1],ans:[]};pcDrape(0)}catch(e){console.warn(e);closeSheet();toast('うまく分析できませんでした')}}
+// face crop with a colored cape (drape) under the chin
+function drapeImg(col){const [x0,y0,w,h]=PCD.crop,W=300,H=Math.round(300*h/w),k=W/w,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(PCD.c,x0,y0,w,h,0,0,W,H);
+ const cy=(PCD.chin-y0)*k+W*.06;x.fillStyle=col;x.beginPath();x.moveTo(-10,H+10);x.lineTo(-10,cy+W*.18);x.quadraticCurveTo(W*.18,cy-W*.02,W*.5,cy+W*.06);x.quadraticCurveTo(W*.82,cy-W*.02,W+10,cy+W*.18);x.lineTo(W+10,H+10);x.closePath();x.fill();
+ const g=x.createLinearGradient(0,cy,0,H);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(0,0,0,.12)');x.fillStyle=g;x.fill();return cv.toDataURL('image/jpeg',.86)}
+const DRAPES=[[['コーラル','#f08a6a',1],['ローズピンク','#e58fae',-1]],{y:[['イエローグリーン','#a9cf5f',1],['カーキ','#7d7140',-1]],b:[['ロイヤルブルー','#2747a8',1],['スモーキーブルー','#8ea2bf',-1]]},[['真っ白','#ffffff',1],['オフホワイト','#efe5d2',-1]]];
+function pcDrape(st){const base=PCD.ans[0]+clamp1((PCD.sk.h-57)/7)>0?'y':'b',pair=st===1?DRAPES[1][base]:DRAPES[st];PCD.base=base;
+ openSheet(`<p class="jt" style="color:var(--accent)">ドレープ診断 ${st+1} / 3</p><h3 class="sh-title">顔色が明るく、肌がなめらかに見えるのは？</h3><p class="muted">色布を当てた2枚を見比べて、しっくりくる方をタップ。</p>
+ <div class="drp">${pair.map(([n,col,v])=>`<button data-act="pcPick" data-s="${st}" data-v="${v}"><img src="${drapeImg(col)}" alt=""><span><i style="background:${col}"></i>${n}</span></button>`).join('')}</div>`)}
+function pcDecide(){const a=PCD.ans,sk=PCD.sk,yb=a[0]*1.2+clamp1((sk.h-57)/7),lt=clamp1((sk.l-62)/8),cl=clamp1((sk.c-22)/6);let pc,sc;
+ if(yb>0){sc=a[1]*1.2+a[2]*.6+lt*.5+cl*.4;pc=sc>0?'spring':'autumn'}else{sc=a[1]*1.2+a[2]*.6-lt*.3+cl*.4;pc=sc>0?'winter':'summer'}
+ pcResult(pc,{conf:Math.min(Math.abs(yb),Math.abs(sc))>.9?'はっきり':'やや',skin:{h:+sk.h.toFixed(1),l:+sk.l.toFixed(1),c:+sk.c.toFixed(1),rgb:hex(sk.rgb)}})}
+function pcResult(pc,info={}){const x=PC[pc],e=PCX[pc],base=pc==='spring'||pc==='autumn'?'イエベ':'ブルベ';S.profile.pc=pc;S.profile.pcx={...info,at:iso(new Date())};PROPS=[];PCD=null;save();renderMe();
+ const sw=a=>`<div class="pcsw">${a.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
+ openSheet(`<p class="jt" style="color:var(--accent)">あなたのパーソナルカラーは</p><h3 class="sh-title" style="font-size:30px;margin-bottom:2px">${x.n}</h3><p class="muted" style="letter-spacing:.12em">${base} ・ ${e.sea}${info.conf?` ・ ${info.conf}${base}寄り`:''}</p>
+ ${info.skin?`<div class="pcskin"><i style="background:${info.skin.rgb}"></i><span>あなたの肌の色（補正後）<br><small>色相 ${info.skin.h}° ・ 明るさ ${info.skin.l}</small></span></div>`:''}
+ <p style="font-size:14px;line-height:1.8;margin:10px 0">${x.d}</p>
+ <p class="fl">似合う服の色</p>${sw(x.c)}<p class="fl">苦手な色（顔から離して使うのがおすすめ）</p>${sw(e.avoid)}
+ <p class="fl">似合うメイク</p><div class="pcmk"><b>リップ</b>${sw(e.lip)}<b>チーク</b>${sw(e.cheek)}<b>アイシャドウ</b>${sw(e.eye)}</div>
+ <div class="kv"><div><b style="font-size:13px">${e.metal}</b><span>アクセサリー</span></div><div><b style="font-size:13px">${e.hair.split('・')[0]}</b><span>髪色</span></div><div><b style="font-size:13px">${base}</b><span>ベース</span></div></div>
+ <p class="muted">※写真とアプリによる目安です。正確に知りたい場合はプロの対面診断がおすすめ。</p>
+ <button class="btn accent wide" data-act="pcGo">このカラーでコーデを提案</button><a class="btn ghost wide" href="https://search.rakuten.co.jp/search/mall/${encodeURIComponent(x.n+' リップ')}/" target="_blank" rel="noopener sponsored">${x.n}向けのリップを探す</a>`)}
+// makeup that suits an outfit: owned cosmetics first, otherwise a shade from the personal-color palette (deeper for dark outfits)
+function mkFor(o){const pc=S.profile.pc,e=PCX[pc],its=Object.values(o).map(getItem).filter(i=>i&&i.cat!=='cosme'),L=its.length?its.reduce((a,i)=>a+hsl(i.color).l,0)/its.length:.5,idx=L>.62?0:L<.4?2:1;
+ const pick=k=>{const pal=e?.[k],want=pal?pal[Math.min(idx,pal.length-1)][1]:null,own=S.cosme.filter(c=>c.kind===k&&!c.empty).map(c=>({c,d:want?cdist(c.color,want):0,p:pcScore(c.color,pc)})).sort((a,b)=>(a.d-b.d)||(b.p-a.p))[0];
+  if(own&&(!want||own.d<150))return{own:own.c,col:own.c.color,name:own.c.name};return pal?{col:want,name:pal[Math.min(idx,pal.length-1)][0],buy:true}:own?{own:own.c,col:own.c.color,name:own.c.name}:null};
+ return{lip:pick('lip'),cheek:pick('cheek'),eye:pick('eye')}}
+const mkHTML=m=>`<div class="mk"><b>合うメイク</b>${['lip','cheek','eye'].map(k=>m[k]?`<span><i style="background:${m[k].col}"></i>${COSME[k]}：${esc(m[k].name)}${m[k].own?'<em>手持ち</em>':''}</span>`:'').join('')}${Object.values(m).some(v=>v&&v.buy)?`<a href="https://search.rakuten.co.jp/search/mall/${encodeURIComponent((PC[S.profile.pc]?.n||'')+' '+(m.lip?.buy?m.lip.name+' リップ':m.cheek?.name+' チーク'))}/" target="_blank" rel="noopener sponsored">足りない色を探す →</a>`:''}</div>`;
+// makeup drawn on the photo avatar: lips and cheeks from face landmarks
+async function faceOnAvatar(cut,lm){if(!lm||lm.est)return null;const sw=Math.abs(lm.ls[0]-lm.rs[0]),cx=(lm.ls[0]+lm.rs[0])/2,cy=(lm.ls[1]+lm.rs[1])/2-sw*.75,sz=sw*1.4,x0=cx-sz/2,y0=cy-sz/2,k=512/sz;
+ const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#eee';x.fillRect(0,0,512,512);x.drawImage(cut,x0,y0,sz,sz,0,0,512,512);const L=await faceLm(c);if(!L)return null;
+ const m=i=>[+(x0+L[i][0]/k).toFixed(1),+(y0+L[i][1]/k).toFixed(1)],fw=Math.hypot(L[454][0]-L[234][0],L[454][1]-L[234][1])/k;
+ return{lo:LIP_O.map(m),li:LIP_I.map(m),ch:[[...m(50),+(fw*.1).toFixed(1)],[...m(280),+(fw*.1).toFixed(1)]]}}
+function mkup(o,A){const f=A.face;if(!f)return'';const col=k=>{const x=o[k]&&getItem(o[k]);return x&&!x.empty?x.color:null},lp=col('lip'),ck=col('cheek'),P=a=>'M'+a.map(p=>p.join(',')).join(' L')+' Z';
+ return(ck?f.ch.map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${(r*1.2).toFixed(1)}" ry="${(r*.85).toFixed(1)}" fill="${ck}" opacity=".34" filter="url(#mkc)" style="mix-blend-mode:multiply"/>`).join(''):'')
+  +(lp?`<path d="${P(f.lo)} ${P(f.li)}" fill-rule="evenodd" fill="${lp}" opacity=".62" filter="url(#mkb)" style="mix-blend-mode:multiply"/>`:'')}
+function faceBackfill(){const A=S.profile.photoAv;if(!A||A.face!==undefined||A.lm.est)return;loadImg(A.url).then(im=>faceOnAvatar(toCanvas(im,4000),A.lm)).then(f=>{A.face=f||false;save();renderAll()}).catch(()=>{})}
 
 /* ---------- SVG drawing ---------- */
 const L=x=>(100-x).toFixed(1),R=x=>(100+x).toFixed(1);
@@ -1128,18 +1202,18 @@ const miniAv=o=>{const {outer,...r}=o;return`<svg viewBox="${avBox(S.profile,tru
 function renderProps(){const sc=SCENES[scene],pc=PC[S.profile.pc];
  $('#props').innerHTML=PROPS.length?PROPS.map((p,i)=>`<article class="prop"><div class="prop-h"><span class="jt">コーデ ${i+1}</span><b>${sc.n} ・ ${SEASONS[curSeason()]}</b></div>
  <div class="ba"><figure>${miniAv(p.o)}<figcaption>手持ちだけで</figcaption></figure>${p.v?`<span class="plus">+1</span><figure>${miniAv(p.o2)}<figcaption>1着買い足すと</figcaption></figure>`:''}</div>
- <div class="its">${Object.values(p.o).map(getItem).filter(x=>x&&x.cat!=='cosme').map(x=>`<span class="th" data-act="detail" data-id="${x.id}">${itemVis(x)}<small>${esc(x.name)}</small></span>`).join('')}</div><p class="why">${p.why}</p>
+ <div class="its">${Object.values(p.o).map(getItem).filter(x=>x&&x.cat!=='cosme').map(x=>`<span class="th" data-act="detail" data-id="${x.id}">${itemVis(x)}<small>${esc(x.name)}</small></span>`).join('')}</div><p class="why">${p.why}</p>${mkHTML(p.mk||(p.mk=mkFor(p.o)))}
  ${p.v?`<div class="buy"><div data-act="detail" data-id="${p.v.id}" style="cursor:pointer">${itemSVG(p.v)}</div><div style="flex:1;min-width:0"><b>＋ ${esc(p.v.name)}</b><small>${pc?pc.n+'の得意色':'着回しやすい色'}「${p.v.cn}」で、もっと${sc.mood}雰囲気に</small><div class="row">${shopBtns(p.v)}</div></div></div>`:''}
  <div class="row" style="padding:8px 0 0"><button class="btn sm ghost" data-act="useProp" data-i="${i}" data-w="0">このコーデを着る</button>${p.v?`<button class="btn sm" data-act="useProp" data-i="${i}" data-w="1">+1で試着する</button>`:''}</div></article>`).join('')
  :'<div class="card"><h3>服がまだ足りないみたい</h3><p class="muted">今の季節に着られるトップスとボトムス（またはワンピース）を登録すると提案できます。</p></div>';
  if(G&&cur==='style')G.from('#props .prop',{y:30,opacity:0,stagger:.12,duration:.6,ease:'power3.out',clearProps:'all'})}
 function renderStyle(){const pc=PC[S.profile.pc];$('#sceneChips').innerHTML=Object.entries(SCENES).map(([k,s])=>chip('scene',k,s.n,scene===k)).join('');
- $('#pcBanner').innerHTML=`<div class="pcb">${pc?`<span>あなたは<b>${pc.n}</b></span><div class="dots">${pc.c.slice(0,6).map(x=>`<i style="background:${x[1]}"></i>`).join('')}</div>`:'<span>パーソナルカラー未設定</span>'}<button class="btn sm ${pc?'ghost':'accent'}" data-act="diag">${pc?'変更':'30秒診断'}</button></div>`;
+ $('#pcBanner').innerHTML=`<div class="pcb">${pc?`<span>あなたは<b>${pc.n}</b></span><div class="dots">${pc.c.slice(0,6).map(x=>`<i style="background:${x[1]}"></i>`).join('')}</div>`:'<span>パーソナルカラー未設定</span>'}<button class="btn sm ${pc?'ghost':'accent'}" data-act="diag">${pc?'変更':'診断する'}</button></div>`;
  PROPS.length?renderProps():suggest()}
 const QS=[['手首の血管の色は？',[['青・紫っぽい','b'],['緑っぽい','y']]],['しっくりくるアクセサリーは？',[['シルバー','b'],['ゴールド','y']]],['似合うとよく言われる色は？',[['明るくやわらかい色','l'],['深みのある濃い色','d']]]];
 function diag(st){if(st===0)QA=[];if(st<3){const [q,os]=QS[st];openSheet(`<p class="jt" style="color:var(--accent)">パーソナルカラー診断 ${st+1} / 3</p><h3 class="sh-title">${q}</h3><div class="q">${os.map(([t,v])=>`<button class="btn ghost" data-act="diagA" data-v="${v}" data-s="${st}">${t}</button>`).join('')}</div>`);return}
  const b=QA.filter(x=>x==='b').length,base=b===2?'b':b===0?'y':QA[1],pc=base==='b'?(QA[2]==='l'?'summer':'winter'):(QA[2]==='l'?'spring':'autumn'),x=PC[pc];S.profile.pc=pc;PROPS=[];save();renderMe();
- openSheet(`<p class="jt" style="color:var(--accent)">あなたのカラーは</p><h3 class="sh-title" style="font-size:28px">${x.n}</h3><p style="font-size:14px;line-height:1.7">${x.d}</p><div class="dots" style="margin:14px 0">${x.c.map(c=>`<i style="background:${c[1]};width:30px;height:30px"></i>`).join('')}</div><p class="muted">※かんたん診断です。正確に知りたい場合はプロの診断がおすすめ。</p><button class="btn accent wide" data-act="pcGo">このカラーでコーデを提案</button>`)}
+ pcResult(pc,{})}
 const R_={closet:renderCloset,dress:renderDress,style:renderStyle,season:renderSeason,social:renderSocial,me:renderMe};
 function renderAll(){Object.values(R_).forEach(f=>f())}
 function go(v){cur=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));requestAnimationFrame(navInd);$('#fab').style.display=v==='closet'?'':'none';$('#main').scrollTop=0;R_[v]();
@@ -1247,8 +1321,8 @@ const ACT={
   if(cur==='closet'){const el=$(`#rail [data-id="${o.id}"], #shelf [data-id="${o.id}"], #vanity [data-id="${o.id}"]`);if(el){el.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});if(G)G.from(el,{y:-60,opacity:0,duration:.9,delay:.3,ease:'bounce.out',clearProps:'opacity,transform'})}}},
  scene:el=>{scene=el.dataset.k;PROPS=[];renderStyle()},
  suggest:()=>suggest(),
- useProp:el=>{const p=PROPS[+el.dataset.i];S.outfit={...(el.dataset.w==='1'?p.o2:p.o)};save();go('dress')},
- diag:()=>diag(0),
+ useProp:el=>{const p=PROPS[+el.dataset.i];S.outfit={...(el.dataset.w==='1'?p.o2:p.o)};const m=p.mk||mkFor(p.o);['lip','cheek','eye'].forEach(k=>{if(m[k]&&m[k].own)S.outfit[k]=m[k].own.id});save();go('dress')},
+ diag:()=>pcStart(),diagQ:()=>diag(0),pcPick:el=>{const st=+el.dataset.s;PCD.ans[st]=+el.dataset.v;st<2?pcDrape(st+1):pcDecide()},
  diagA:el=>{QA[+el.dataset.s]=el.dataset.v;diag(+el.dataset.s+1)},
  pcGo:()=>{closeSheet();go('style')},
  pcSet:el=>{S.profile.pc=el.dataset.k;PROPS=[];save();renderMe()},
@@ -1260,7 +1334,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
 document.addEventListener('input',e=>{const t=e.target;if(t.closest('#sheet'))readForm();
  if(t.dataset.p){S.profile[t.dataset.p]=t.type==='checkbox'?t.checked:(+t.value||S.profile[t.dataset.p]);save();meAv()}
  if(t.id==='c-color')$('#cColTxt').textContent=cname(t.value)});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id==='cos-life'){const c=getItem(t.dataset.id);if(c){c.life=+t.value;save();renderAll();openDetail(c.id)}return}if(t.id==='bulk-photo'&&t.files.length){bulk([...t.files].slice(0,30));return}
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='pc-photo'&&t.files[0]){const f=t.files[0];t.value='';pcPhoto(f);return}if(t.id==='cos-life'){const c=getItem(t.dataset.id);if(c){c.life=+t.value;save();renderAll();openDetail(c.id)}return}if(t.id==='bulk-photo'&&t.files.length){bulk([...t.files].slice(0,30));return}
  if(t.id==='f-tag'&&t.files[0]&&FM){const d=await imgData(t.files[0]);FM.tagPhoto=d.url;$('#phTag').innerHTML=`<img src="${d.url}"><input type="file" accept="image/*" id="f-tag" hidden>`}
  if(t.id==='f-photo'&&t.files[0]&&FM){const f=t.files[0],fm=FM,inp='<input type="file" accept="image/*" id="f-photo" hidden>';fm._busy=true;
   $('#phMain').innerHTML=`<img src="${URL.createObjectURL(f)}" style="opacity:.45">${inp}`;$('#procMsg').innerHTML='<div class="proc">背景を切り抜いています…</div>';
@@ -1274,7 +1348,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='cos-lif
 /* ---------- boot ---------- */
 (async()=>{let d=null;try{d=await DB.get('state')}catch(_){}S=d&&d.items?d:seed();S.profile={...DEFP,...S.profile};S.outfit=S.outfit||{};S.virtual=S.virtual||{};S.boxes=S.boxes||[];S.wish=S.wish||[];S.items.forEach(i=>{if(i.sample&&i.hg===undefined&&i.photo)i.hg=SHG.some(n=>i.photo.includes(n))});if(!SB_URL)$('[data-v="social"]').style.display='none';
  if(!S.sv){if(S.items.some(i=>i.sample)){const n=seed();S.items=[...S.items.filter(i=>!i.sample),...n.items];for(const k in S.outfit)if(!getItem(S.outfit[k]))delete S.outfit[k];if(!S.outfit.tops&&!S.outfit.dress)Object.assign(S.outfit,{tops:n.outfit.tops,bottoms:n.outfit.bottoms});for(const k of['bag','shoes'])if(!S.outfit[k])S.outfit[k]=n.outfit[k];S.virtual={};PROPS=[]}S.sv=2;save()}
- makeTex();applyLook();renderAll();checkHg();if(S.profile.photoAv&&!S.profile.photoAv.lm.le&&!S.profile.photoAv.lm.est)loadImg(S.profile.photoAv.url).then(im=>detectPose(toCanvas(im,4000))).then(l=>{if(l){Object.assign(S.profile.photoAv.lm,{le:l.le,re:l.re,lw:l.lw,rw:l.rw});save();renderAll()}}).catch(()=>{});go('closet');['#rail','#sRail','#shelf','#vanity','#picker'].forEach(s=>dragScroll($(s)));requestAnimationFrame(swing);openDoors();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ makeTex();applyLook();renderAll();checkHg();faceBackfill();if(S.profile.photoAv&&!S.profile.photoAv.lm.le&&!S.profile.photoAv.lm.est)loadImg(S.profile.photoAv.url).then(im=>detectPose(toCanvas(im,4000))).then(l=>{if(l){Object.assign(S.profile.photoAv.lm,{le:l.le,re:l.re,lw:l.lw,rw:l.rw});save();renderAll()}}).catch(()=>{});go('closet');['#rail','#sRail','#shelf','#vanity','#picker'].forEach(s=>dragScroll($(s)));requestAnimationFrame(swing);openDoors();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
  if(!S.onboarded)setTimeout(()=>openSheet(`<div class="onb"><p class="jt" style="color:var(--accent)">Closetteへようこそ</p><h3>開けるたび、<br>主役のクローゼット。</h3><ol><li>ハンガーをスワイプして服をながめる</li><li>自分の全身を撮って、<b>あなた自身のアバター</b>を作る</li><li>手持ちの服の写真をまとめて選んで、ハンガーに掛ける</li></ol><p class="muted">いまはサンプルの服が入っています。</p><button class="btn accent wide" data-act="onbAv"><svg class="ic" viewBox="0 0 24 24"><path d="M3.5 8.5h3.2l1.8-2.6h7l1.8 2.6h3.2v10.6h-17z"/><circle cx="12" cy="13.6" r="3.6"/></svg>自分のアバターを作る</button><button class="btn ghost wide" data-act="onbShot">服の写真を追加する</button><button class="btn ghost wide" data-act="onbLater">先にながめる</button></div>`),2100)})();
 </script>
 </body>
