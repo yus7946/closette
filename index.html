@@ -381,6 +381,26 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 .pcmk{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}.pcmk b{font-size:12px;font-weight:600}.pcmk .pcsw{margin:2px 0}
 .mk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:linear-gradient(#fbf6f2,#f5ede6)}.mk b{font-size:12px;width:100%;font-family:'Shippori Mincho',serif;font-weight:500}
 .mk span{display:flex;align-items:center;gap:5px;font-size:11.5px}.mk i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.mk em{font-style:normal;font-size:9.5px;background:var(--ink);color:#fff;border-radius:999px;padding:1px 6px}.mk a{font-size:11.5px;color:var(--accent);margin-left:auto}
+/* v14 look picker */
+.sec-l{font-size:11px;letter-spacing:.24em;color:var(--muted);margin:18px 0 8px;display:flex;align-items:center;gap:10px}.sec-l::after{content:'';flex:1;height:1px;background:var(--line)}
+.skins{grid-template-columns:1fr 1fr;gap:14px 12px}
+.skin{padding:0;border:0;background:none;text-align:left;box-shadow:none!important;border-radius:0;font-size:inherit}
+.skin .sk-prev{display:block;height:auto;aspect-ratio:4/3;border-radius:14px;margin:0 0 8px;position:relative;overflow:hidden;background:var(--noise,linear-gradient(transparent,transparent)) 0 0/120px 120px,var(--wall);box-shadow:inset 0 16px 20px -14px rgba(0,0,0,.35),0 0 0 1px rgba(23,20,18,.08);transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
+.skin:active .sk-prev{transform:scale(.97)}
+.sk-prev i{position:absolute;display:block}
+.sp-l,.sp-r{top:0;bottom:0;width:9%}.sp-l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(0,0,0,.05));clip-path:polygon(0 0,100% 12%,100% 86%,0 100%)}.sp-r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.2),rgba(0,0,0,.05));clip-path:polygon(0 12%,100% 0,100% 100%,0 86%)}
+.sp-led{top:11%;left:9%;right:9%;height:1.5px;background:rgba(255,246,226,.95);box-shadow:0 0 8px 2px rgba(255,236,200,.55)}
+.sp-rail{top:20%;left:9%;right:9%;height:3px;border-radius:2px;background:var(--rail);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.sk-prev img{position:absolute;top:17%;width:26%;height:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.sp-shelf{left:9%;right:9%;bottom:9%;height:7px;background:var(--shelf);box-shadow:0 4px 5px -2px rgba(0,0,0,.25)}
+.skin.on .sk-prev{box-shadow:inset 0 16px 20px -14px rgba(0,0,0,.35),0 0 0 2px var(--ink)}
+.skin.on .sk-prev::after,.hgc.on::after{content:'';position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.sk-n{display:block;font-size:13px;font-weight:600;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.sk-s,.hg-s{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;padding:1px 2px 0}.sk-s.pm,.hg-s.pm{color:var(--accent)}
+.hgs{grid-template-columns:repeat(4,1fr);gap:8px}
+.hgc{position:relative;border:0;background:var(--surface);border-radius:14px;padding:12px 4px 9px;box-shadow:0 0 0 1px rgba(23,20,18,.07);font-size:inherit;transition:box-shadow .3s var(--ease),transform .3s var(--ease)}.hgc:active{transform:scale(.96)}
+.hgc svg{display:block;width:100%;height:30px;margin-bottom:6px}.hgc.on{box-shadow:0 0 0 1.5px var(--ink)}.hgc.on::after{top:6px;left:6px;width:16px;height:16px}
+.hg-n{display:block;font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:0}.hg-s{font-size:8.5px;letter-spacing:.04em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1164,8 +1184,10 @@ function renderMe(){const p=S.profile;
  $('#pcCards').innerHTML=Object.entries(PC).map(([k,x])=>`<button class="pcc ${p.pc===k?'on':''}" data-act="pcSet" data-k="${k}">${x.n}<div class="dots">${x.c.slice(0,6).map(c=>`<i style="background:${c[1]}"></i>`).join('')}</div></button>`).join('');
  $('#skinBox').innerHTML=skinsHTML();meAv()}
 function meAv(){const p=S.profile;$('#meAv').setAttribute('viewBox',avBox(p,true));$('#meAv').innerHTML=avatar(S.outfit,p,false);$$('#avSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.k==='1')===!!(p.useAv&&p.photoAv)));$('#avDel').style.display=p.photoAv?'':'none';const b=bodyType(S.profile);$('#meType').innerHTML=`<b>${b[0]}</b><br>${b[1]}`}
-function skinsHTML(){const cur=S.hanger||'auto';return skinGrid()+`<p class="fl" style="margin-top:16px">ハンガー</p><div class="hgs">${Object.entries(HANGERS).map(([k,h])=>`<button class="hgc ${cur===k?'on':''}" data-act="hanger" data-k="${k}"><i style="background:${h.c?`linear-gradient(180deg,${h.c[0]},${h.c[1]} 60%,${h.c[2]})`:'conic-gradient(#d4a373,#e9c76a,#d6d6da,#e094a8,#d4a373)'}"></i>${h.n}${h.p?'<em>プレミアム</em>':''}</button>`).join('')}</div>`}
-function skinGrid(){const cols=['#c7b8e0','#e4d3bd','#2e3b5c','#efc4cc'];return`<div class="skins">${Object.entries(SKINS).map(([k,s])=>`<button class="skin ${S.skin===k?'on':''}" data-act="skin" data-k="${k}"><span class="sk-prev" data-skin="${k}"><i></i>${cols.map((c,j)=>`<b style="left:${12+j*20}px;background:${c};height:${30+j%2*10}px"></b>`).join('')}</span>${s.n}${s.p?'<em>プレミアム</em>':''}</button>`).join('')}</div>`}
+function skinsHTML(){const cur=S.hanger||'auto',auto=HANGERS[SKIN_HG[S.skin]],u=++MSEQ;
+ return`<p class="sec-l">スキン</p>${skinGrid()}<p class="sec-l">ハンガー</p><div class="hgs">${Object.entries(HANGERS).map(([k,h])=>{const c=(h.c||auto.c),w=((h.w||auto.w)*.62).toFixed(2);
+  return`<button class="hgc ${cur===k?'on':''}" data-act="hanger" data-k="${k}"><svg viewBox="0 0 60 30" aria-hidden="true"><defs><linearGradient id="hk-${k}-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".6" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs><path d="M30,10 V6 C30,1.5 34.5,1 34.5,4.5" fill="none" stroke="#b4b4ba" stroke-width="1.6" stroke-linecap="round"/><path d="M30,10 C22,14 10,19.5 5.5,22.5 Q3,24 6,24.5 H54 Q57,24 54.5,22.5 C50,19.5 38,14 30,10 Z" fill="none" stroke="url(#hk-${k}-${u})" stroke-width="${w}" stroke-linejoin="round"${k==='auto'?' stroke-dasharray="3 2"':''}/></svg><span class="hg-n">${h.n}</span><span class="hg-s${h.p?' pm':''}">${h.p?'プレミアム':k==='auto'?'スキンに合わせる':'無料'}</span></button>`}).join('')}</div>`}
+function skinGrid(){return`<div class="skins">${Object.entries(SKINS).map(([k,s])=>`<button class="skin ${S.skin===k?'on':''}" data-act="skin" data-k="${k}"><span class="sk-prev" data-skin="${k}"><i class="sp-l"></i><i class="sp-r"></i><i class="sp-led"></i><i class="sp-rail"></i>${['knit-brown','knit-cream','tee-black'].map((n,j)=>`<img src="samples/${n}.webp" style="left:${16+j*24}%" alt="">`).join('')}<i class="sp-shelf"></i></span><span class="sk-n">${s.n}</span><span class="sk-s${s.p?' pm':''}">${s.p?'プレミアム':'無料'}</span></button>`).join('')}</div>`}
 /* ---------- styling (personal color × scene) ---------- */
 const PC={spring:{n:'イエベ春',d:'明るく澄んだ暖かい色が得意。コーラルやピーチで血色アップ。',c:[['コーラルピンク','#f4a29a'],['ピーチ','#f9c1a0'],['アイボリー','#f8f0dc'],['ライトキャメル','#d8a874'],['イエローグリーン','#b8d27a'],['ターコイズ','#48c1c0'],['クリアイエロー','#f6d55c'],['ライトベージュ','#ead7bd']]},
  summer:{n:'ブルベ夏',d:'やわらかく涼しげなパステルが得意。ラベンダーやローズが◎。',c:[['ラベンダー','#c7b8e0'],['ローズピンク','#e7a9bb'],['スカイブルー','#a9c8e8'],['ミントグリーン','#bfe3d3'],['ライトグレー','#c9cbd1'],['オフホワイト','#f3f1ee'],['ネイビーグレー','#5c6a84'],['スモーキーブルー','#8aa0b8']]},
