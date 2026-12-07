@@ -455,6 +455,18 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 .pack{display:grid;gap:6px;margin-top:6px}.pk-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px rgba(23,20,18,.05);cursor:pointer}.pk-row input{width:18px;height:18px;accent-color:#171412}
 .pk-im{width:40px;height:44px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px 12px 6px 6px;background:linear-gradient(#f4efe9,#e9e2d8);overflow:hidden}.pk-im img,.pk-im svg{max-width:36px;max-height:40px;width:auto;height:auto}
 .pk-row b{display:block;font-size:12.5px;font-weight:600}.pk-row small{font-size:10.5px;color:var(--muted)}.pk-row:has(input:checked){opacity:.5}.pk-row:has(input:checked) b{text-decoration:line-through}
+/* v19 who you meet, ruts, warmth, care */
+.td-who button{border:1px dashed rgba(23,20,18,.25);background:none;border-radius:999px;padding:3px 10px;font-size:10.5px;color:var(--ink);cursor:pointer;margin:4px 0 0}
+.td-warn{font-size:10.5px;color:#9b4a35;background:#fbefe9;border-radius:8px;padding:5px 8px;margin:6px 0 0;line-height:1.5}.td-ok{font-size:10.5px;color:#3f7d58;margin:4px 0 0}
+.feel{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11px}.feel div{display:flex;gap:4px;margin-top:4px}.feel button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 0;font-size:10.5px;cursor:pointer}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.ppl button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:12.5px;cursor:pointer}.ppl button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pp-add{display:flex;gap:6px;margin:6px 0}.pp-add input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;background:var(--surface)}
+.pph{margin-top:12px}.pph b{font-size:12px;font-weight:600}.pph-r{display:flex;align-items:center;gap:6px;margin-top:6px}.pph-r small{width:34px;font-size:10.5px;color:var(--muted)}.pph-r span{width:34px;height:40px;border-radius:12px 12px 6px 6px;background:linear-gradient(#f4efe9,#e9e2d8);display:grid;place-items:center;overflow:hidden}.pph-r img,.pph-r svg{max-width:30px;max-height:36px;width:auto;height:auto}
+.mn-top{font-size:12.5px;line-height:1.7;margin:0}.nwp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.nwp button{border:0;background:linear-gradient(#f2ede6,#e5ddd2);border-radius:50px 50px 12px 12px;padding:10px 4px 8px;cursor:pointer}.nwp svg{height:130px;width:auto;display:block;margin:0 auto}.nwp small{display:block;font-size:10.5px;margin-top:4px}
+.way{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.way span{width:34px;height:40px;display:grid;place-items:center;border-radius:12px 12px 6px 6px;background:linear-gradient(#f4efe9,#e9e2d8);overflow:hidden}.way img,.way svg{max-width:30px;max-height:36px;width:auto;height:auto}.way b{flex:1;font-size:12.5px;font-weight:500}.way em{font-style:normal;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
+.care2{margin:4px 0 6px;padding:10px 12px;border-radius:12px;background:linear-gradient(#fbf8f4,#f4eee7);font-size:12px}.care2 p{margin:0 0 2px;line-height:1.6}.care2 b{font-family:'Cormorant Garamond',serif;font-size:16px}.care2 em{font-style:normal;color:#9b4a35;font-weight:600}
+.wl small.late{color:#b0533c;font-weight:600}
+.hang.wash,.hang.clean{opacity:.55}.hang.wash::after,.hang.clean::after{position:absolute;left:50%;top:45%;transform:translateX(-50%);color:#fff;font-size:10px;padding:2px 8px;border-radius:999px;letter-spacing:.1em;white-space:nowrap;background:#7a8a99}.hang.wash::after{content:'洗濯中'}.hang.clean::after{content:'クリーニング中'}
 </style>
 </head>
 <body>
@@ -527,6 +539,8 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
       <p class="lead">今ある服の構成と、次に買うと良い1着を見える化。衣替えやダブり買いのチェックもここで。</p>
       <div id="ana"></div>
       <div id="second"></div>
+      <div id="manne"></div>
+      <div id="care"></div>
       <div id="diary"></div>
       <h2 class="title" style="font-size:19px;margin-top:14px">衣替え</h2>
       <div class="chips" id="sSeaChips"></div>
@@ -1044,24 +1058,24 @@ const WXI={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M
  cloud:'<path d="M7 18h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 18z"/>',rain:'<path d="M7 14h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',snow:'<path d="M7 14h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 14zM8 18h.01M12 20h.01M16 18h.01"/>'};
 // one outfit a day: warm enough for the temperature, not worn in the last days, colors that go together; seeded by date so it stays put
 const tScene=()=>S.tsc&&S.tsc.d===lday()?S.tsc.k:([0,6].includes(new Date().getDay())?'holiday':'office');
-function todayLook(wx,sh=0){const t=(wx.max+wx.min)/2,seed=[...lday()].reduce((a,c)=>a*31+c.charCodeAt(0),7)%9973+sh*101,rnd=k=>((Math.sin(seed+k*13.7)*1e4)%1+1)%1,pc=S.profile.pc;
- const own=S.items.filter(i=>!i.box&&!i.virtual&&!i.lent),warm=t<12?['knit','shirt']:t<18?['knit','shirt','blouse']:t<24?['blouse','shirt','tee','knit']:['tee','blouse'],
-  fresh=i=>i.last&&(Date.now()-new Date(i.last))/864e5<3?-.6:0,SC=SCENES[tScene()],sc=(i,k)=>pcScore(i.color,pc)+fresh(i)+rnd(k)*.8+(SC.w[i.type]||0)*.35-((SC.no||[]).includes(i.type)?3:0);
+function todayLook(wx,sh=0){const SEEN=seenBy(meetToday()),t=(wx.max+wx.min)/2-feelOff(),seed=[...lday()].reduce((a,c)=>a*31+c.charCodeAt(0),7)%9973+sh*101,rnd=k=>((Math.sin(seed+k*13.7)*1e4)%1+1)%1,pc=S.profile.pc;
+ const own=S.items.filter(i=>!i.box&&!i.virtual&&!i.lent&&!i.cs),warm=t<12?['knit','shirt']:t<18?['knit','shirt','blouse']:t<24?['blouse','shirt','tee','knit']:['tee','blouse'],
+  fresh=i=>i.last&&(Date.now()-new Date(i.last))/864e5<3?-.6:0,SC=SCENES[tScene()],sc=(i,k)=>pcScore(i.color,pc)+fresh(i)+rnd(k)*.8+(SC.w[i.type]||0)*.35-((SC.no||[]).includes(i.type)?3:0)-(SEEN.has(i.id)?2.5:0);
  let T=own.filter(i=>i.cat==='tops'&&warm.includes(i.type));if(!T.length)T=own.filter(i=>i.cat==='tops');
  const B=own.filter(i=>i.cat==='bottoms'),D=own.filter(i=>i.cat==='dress'&&t>=15),c=[];
- T.forEach((x,a)=>B.forEach((y,b)=>c.push({tops:x,bottoms:y,v:sc(x,a)+sc(y,b+20)+harm(x,y)})));D.forEach((x,a)=>c.push({dress:x,v:sc(x,a+40)*2}));
+ T.forEach((x,a)=>B.forEach((y,b)=>c.push({tops:x,bottoms:y,v:sc(x,a)+sc(y,b+20)+harm(x,y)+(pairN(x.id,y.id)?0:.4)})));D.forEach((x,a)=>c.push({dress:x,v:sc(x,a+40)*2}));
  const best=c.sort((a,b)=>b.v-a.v)[0];if(!best)return null;const o={};if(best.dress)o.dress=best.dress.id;else{o.tops=best.tops.id;o.bottoms=best.bottoms.id}
- const base=best.tops||best.dress,pick=(cat,f=()=>true)=>own.filter(i=>i.cat===cat&&f(i)).map((i,k)=>({i,v:harm(base,i)+pcScore(i.color,pc)+rnd(k+60)*.5-((SC.no||[]).includes(i.type)?3:0)})).sort((a,b)=>b.v-a.v)[0]?.i;
+ const base=best.tops||best.dress,pick=(cat,f=()=>true)=>own.filter(i=>i.cat===cat&&f(i)).map((i,k)=>({i,v:harm(base,i)+pcScore(i.color,pc)+rnd(k+60)*.5-((SC.no||[]).includes(i.type)?3:0)-(SEEN.has(i.id)?2.5:0)})).sort((a,b)=>b.v-a.v)[0]?.i;
  if(t<18){const ou=pick('outer',i=>t>=12||i.type==='coat')||pick('outer');if(ou)o.outer=ou.id}
  const shz=(wx.rain>=50&&!(SC.no||[]).includes('sneaker')&&pick('shoes',i=>i.type==='sneaker'))||pick('shoes');if(shz)o.shoes=shz.id;const bg=pick('bag');if(bg)o.bag=bg.id;
  return{o,note:wx.rain>=50?'雨の予報。濡れても平気な靴と、折りたたみ傘を。':t<12?'冷えこむ日。アウターと首元のあたたかさを。':t<18?'朝晩は肌寒い日。羽織りがあると安心。':t<24?'過ごしやすい日。軽やかな素材で。':'暑い日。風通しのいい服で涼しく。'}}
 async function renderToday(anim){const el=$('#today');if(!el)return;let wx=null;try{wx=await getWx()}catch(e){console.warn(e)}if(!wx){el.innerHTML='';return}
- if(!S.today||S.today.date!==lday()||S.today.key!==wx.key||S.today.sc!==tScene()){const r=todayLook(wx);S.today=r?{date:lday(),key:wx.key,sc:tScene(),o:r.o,note:r.note,sh:0}:null;save()}
+ if(!S.today||S.today.date!==lday()||S.today.key!==wx.key||S.today.sc!==tScene()||S.today.who!==meetToday().join()){const r=todayLook(wx);S.today=r?{date:lday(),key:wx.key,sc:tScene(),who:meetToday().join(),o:r.o,note:r.note,sh:0}:null;save()}
  const T=S.today;if(!T){el.innerHTML='';return}const its=Object.values(T.o).map(getItem).filter(Boolean),d=new Date(),k=wxKind(wx.code);
- el.innerHTML=`<div class="today"><div class="td-av">${miniAv(T.o)}</div><div class="td-b"><p class="td-d">${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）<button class="td-loc" data-act="locPick">${esc(wx.n)}</button></p><div class="td-sc">${[['office','仕事'],['date','デート'],['holiday','休日']].map(([k,n])=>`<button class="${tScene()===k?'on':''}" data-act="tScene" data-k="${k}">${n}</button>`).join('')}</div>
- <p class="td-w"><svg viewBox="0 0 24 24" class="ic">${WXI[k]}</svg>${WXN[k]}<b>${wx.max}°</b><small>/ ${wx.min}°${wx.rain>=30?` ・ 降水${wx.rain}%`:''}</small></p>
+ el.innerHTML=`<div class="today"><div class="td-av">${miniAv(T.o)}</div><div class="td-b"><p class="td-d">${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）<button class="td-loc" data-act="locPick">${esc(wx.n)}</button></p><div class="td-sc">${[['office','仕事'],['date','デート'],['holiday','休日']].map(([k,n])=>`<button class="${tScene()===k?'on':''}" data-act="tScene" data-k="${k}">${n}</button>`).join('')}</div>${whoRow(T)}
+ <p class="td-w"><svg viewBox="0 0 24 24" class="ic">${WXI[k]}</svg>${WXN[k]}<b>${wx.max}°</b><small>/ ${wx.min}°${wx.rain>=30?` ・ 降水${wx.rain}%`:''}${feelOff()?` ・ ${feelOff()>0?'寒がり':'暑がり'}補正${Math.abs(feelOff())}°`:''}</small></p>
  <h3 class="td-h">今日のコーデ</h3><p class="td-n">${T.note}</p><div class="td-its">${its.slice(0,5).map(i=>`<span data-act="detail" data-id="${i.id}">${itemVis(i)}</span>`).join('')}</div>
- <div class="td-btn"><button class="btn sm" data-act="todayWear">これを着る</button><button class="btn sm ghost" data-act="todayNext">別の案</button></div></div></div>`;
+ <div class="td-btn"><button class="btn sm" data-act="todayWear">これを着る</button><button class="btn sm ghost" data-act="todayNext">別の案</button></div>${careAlert()}${feelAsk()}</div></div>`;
  if(anim!==false&&G&&!RM)G.from('#today .today',{y:16,opacity:0,duration:.6,ease:'power3.out',clearProps:'opacity,transform'})}
 let DM=0;
 function renderDiary(){const el=$('#diary');if(!el)return;const D=S.diary||{},now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+DM,1),y=m.getFullYear(),mo=m.getMonth(),pre=`${y}-${String(mo+1).padStart(2,'0')}`;let cells='';
@@ -1137,7 +1151,7 @@ function tripStart(){const t=new Date(Date.now()+864e5);openSheet(`<h3 class="sh
  <label class="fl">行き先<select id="tr-city">${Object.keys(CITY).map(n=>`<option>${n}</option>`).join('')}</select></label>
  <div class="two"><label class="fl">出発日<input type="date" id="tr-d" value="${lday(t)}" min="${lday()}" max="${lday(new Date(Date.now()+12*864e5))}"></label><label class="fl">日数<select id="tr-n">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===3?'selected':''}>${n}日間</option>`).join('')}</select></label></div>
  <label class="fl"><input type="checkbox" id="tr-dn"> きれいめのディナーがある</label><button class="btn accent wide" data-act="tripGo">荷造りリストを作る</button>`)}
-function packPlan(days,dn){const own=S.items.filter(i=>!i.box&&!i.lent&&!i.virtual),pc=S.profile.pc,lo=Math.min(...days.map(d=>d.min)),hi=Math.max(...days.map(d=>d.max)),t=(lo+hi)/2,n=days.length,
+function packPlan(days,dn){const own=S.items.filter(i=>!i.box&&!i.lent&&!i.virtual&&!i.cs),pc=S.profile.pc,lo=Math.min(...days.map(d=>d.min)),hi=Math.max(...days.map(d=>d.max)),t=(lo+hi)/2-feelOff(),n=days.length,
   warm=t<12?['knit','shirt']:t<18?['knit','shirt','blouse','tee']:t<24?['blouse','shirt','tee','knit']:['tee','blouse'],neu=i=>hsl(i.color).s<.2?1:0;
  let T=own.filter(i=>i.cat==='tops'&&warm.includes(i.type));if(!T.length)T=own.filter(i=>i.cat==='tops');const Ball=own.filter(i=>i.cat==='bottoms');
  const B=Ball.map(b=>({b,v:T.filter(x=>okPair(x,b)).length+neu(b)+pcScore(b.color,pc)})).sort((a,b)=>b.v-a.v).slice(0,n<=2?1:2).map(x=>x.b);
@@ -1159,6 +1173,46 @@ async function tripGo(){const city=$('#tr-city').value,d0=$('#tr-d').value,n=+$(
  <div class="trip-days">${P.plan.map(p=>`<div class="tday"><b>${wd(p.d.t)}</b><small><svg viewBox="0 0 24 24" class="ic">${WXI[wxKind(p.d.code)]}</svg>${p.d.max}°/${p.d.min}°</small><div class="tday-av">${miniAv(p.o)}</div>${p.o.dress?'<em>ディナー</em>':''}</div>`).join('')}</div>
  ${P.notes.length?`<ul class="bj-r">${P.notes.map(x=>`<li class="mid"><i>△</i>${x}</li>`).join('')}</ul>`:''}
  <p class="fl">持っていくもの（タップでチェック）</p><div class="pack">${its.map(i=>`<label class="pk-row"><input type="checkbox"><span class="pk-im">${itemVis(i)}</span><span><b>${esc(i.name)}</b><small>${CATS[i.cat]}</small></span></label>`).join('')}</div>`)}
+
+
+/* ---------- who you meet (never the same outfit twice in front of them), outfit ruts, how warm you feel, care status, cost per wear ---------- */
+const meetToday=()=>S.meet&&S.meet.d===lday()?S.meet.who:[];
+// items you wore in the last 120 days in front of any of these people
+function seenBy(who){const set=new Set();if(!who.length)return set;const lim=lday(new Date(Date.now()-120*864e5));for(const [d,o] of Object.entries(S.diary||{})){if(d<lim||d===lday()||!o.who||!o.who.some(w=>who.includes(w)))continue;Object.values(o).forEach(v=>{if(typeof v==='string')set.add(v)})}return set}
+const lastWith=n=>Object.entries(S.diary||{}).filter(([d,o])=>o.who&&o.who.includes(n)&&d!==lday()).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,3);
+let MS=[];
+const histH=who=>who.map(n=>{const L=lastWith(n);return`<div class="pph"><b>${esc(n)}さんの前で着た服</b>${L.length?L.map(([d,o])=>`<div class="pph-r"><small>${+d.slice(5,7)}/${+d.slice(8)}</small>${Object.values(o).filter(v=>typeof v==='string').map(getItem).filter(x=>x&&x.cat!=='cosme').slice(0,4).map(x=>`<span>${itemVis(x)}</span>`).join('')}</div>`).join(''):'<p class="muted">まだ記録がありません</p>'}</div>`}).join('');
+function meetSheet(mode){const P=S.people||[];openSheet(`<h3 class="sh-title">${mode==='ask'?'今日会った人を記録':'今日会う人'}</h3><p class="muted">${mode==='ask'?'残しておくと、次にその人と会う日に同じ服を避けられます。':'選んだ人の前で最近着た服を避けて、今日のコーデを組み直します。'}名前はこの端末の中だけに保存され、公開クローゼットにも出ません。</p>
+ <div class="ppl">${P.map(n=>`<button class="${MS.includes(n)?'on':''}" data-act="meetTog" data-n="${esc(n)}">${esc(n)}</button>`).join('')||'<span class="muted">まだ登録がありません</span>'}</div>
+ <div class="pp-add"><input id="pp-new" maxlength="12" placeholder="例：ゆき、同期、彼"><button class="btn sm ghost" data-act="meetAdd" data-m="${mode||''}">追加</button></div>
+ ${mode==='ask'?'':`<div id="ppHist">${histH(MS)}</div>`}<button class="btn accent wide" data-act="meetDone" data-m="${mode||''}">${mode==='ask'?'記録する':'この人たちと会う'}</button>${mode==='ask'?'<button class="btn ghost wide" data-act="close">記録しない</button>':''}`)}
+function whoRow(T){const who=meetToday(),seen=seenBy(who),hit=Object.values(T.o).map(getItem).filter(x=>x&&seen.has(x.id));
+ return`<div class="td-who"><button data-act="meetPick">${who.length?`会う人：${who.map(esc).join('、')}`:'＋ 今日会う人'}</button></div>${hit.length?`<p class="td-warn">「${hit.map(x=>esc(x.name)).join('」「')}」は、${who.map(esc).join('・')}さんの前で最近も着ています</p>`:who.length?`<p class="td-ok">${who.map(esc).join('・')}さんの前で最近着た服は避けました</p>`:''}`}
+// ruts: the pair you always wear, and pairs you've never tried
+const pairN=(a,b)=>Object.values(S.diary||{}).filter(o=>o.tops===a&&o.bottoms===b).length;let NEWP=[];
+function renderManne(){const el=$('#manne');if(!el)return;const D=Object.entries(S.diary||{}),lim=lday(new Date(Date.now()-60*864e5)),cnt={};D.forEach(([d,o])=>{if(d>=lim&&o.tops&&o.bottoms){const k=o.tops+'|'+o.bottoms;cnt[k]=(cnt[k]||0)+1}});
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],own=S.items.filter(i=>!i.box&&!i.lent&&!i.cs&&!i.virtual),T=own.filter(i=>i.cat==='tops'),B=own.filter(i=>i.cat==='bottoms'),pc=S.profile.pc,fr=[];
+ T.forEach(t=>B.forEach(b=>{if(okPair(t,b)&&!pairN(t.id,b.id))fr.push({o:{tops:t.id,bottoms:b.id},v:harm(t,b)+pcScore(t.color,pc)+pcScore(b.color,pc)})}));NEWP=fr.sort((a,b)=>b.v-a.v).slice(0,3);
+ const ways=own.filter(i=>i.cat==='tops'||i.cat==='bottoms').map(i=>{const ps=new Set();D.forEach(([,o])=>{if(o.tops===i.id&&o.bottoms)ps.add(o.bottoms);if(o.bottoms===i.id&&o.tops)ps.add(o.tops)});return{i,n:ps.size}}).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,5),nm=id=>esc(getItem(id)?.name||'');
+ el.innerHTML=`<div class="card"><h3>マンネリ脱出</h3>${top&&top[1]>1?`<p class="mn-top">いつもの組み合わせ：<b>${nm(top[0].split('|')[0])} × ${nm(top[0].split('|')[1])}</b>（60日で${top[1]}回）</p>`:'<p class="muted">コーデ日記がたまると、いつもの組み合わせがわかります</p>'}
+ ${NEWP.length?`<p class="fl">まだ一度も組んだことのない組み合わせ</p><div class="nwp">${NEWP.map((p,i)=>`<button data-act="newTry" data-i="${i}">${miniAv(p.o)}<small>着てみる</small></button>`).join('')}</div>`:''}
+ ${ways.length?`<p class="fl">1着を何通りで着た？（理想は2〜5通り）</p>${ways.map(x=>`<div class="way"><span>${itemVis(x.i)}</span><b>${esc(x.i.name)}</b><em>${x.n}通り</em></div>`).join('')}`:''}</div>`}
+// personal warmth: +1 felt cold, -1 felt hot → offset in °C applied to the forecast
+const feelOff=()=>{const L=(S.feel||[]).slice(-10);return L.length?Math.max(-4,Math.min(4,Math.round(L.reduce((a,x)=>a+x.v,0)/L.length*2*2)/2)):0};
+function feelAsk(){if(!(S.diary||{})[lday()]||(S.feel||[]).some(x=>x.d===lday()))return'';return`<div class="feel"><span>今日の服、気温的にどうでした？</span><div>${[['1','寒かった'],['0','ちょうど'],['-1','暑かった']].map(([v,n])=>`<button data-act="feel" data-v="${v}">${n}</button>`).join('')}</div></div>`}
+// care: in the wash / at the cleaner's, and wears since the last wash
+const WASHN={tee:1,blouse:1,shirt:1,knit:3,pants:3,wide:3,skirt:4,flare:4,dress:2,jacket:8,coat:10},needWash=i=>WASHN[i.type]&&(i.ww||0)>=WASHN[i.type];
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`;
+function careH(it){const n=WASHN[it.type],cpw=it.price&&it.wear?Math.round(it.price/it.wear):0,goal=it.price?[3000,1000,500,300,100].find(g=>g<(cpw||+it.price)):0,need=goal?Math.ceil(it.price/goal)-(it.wear||0):0;
+ return`<div class="care2">${n?`<p>${it.cs==='wash'?'洗濯中':it.cs==='clean'?`クリーニング中${it.pick?`（${md(it.pick)} 受け取り予定）`:''}`:`前回洗ってから <b>${it.ww||0}</b> 回着用${needWash(it)?' ・ <em>そろそろ洗いどき</em>':''}`}</p>`:''}
+ ${it.price?`<p>${cpw?`今は1回あたり <b>¥${cpw.toLocaleString()}</b>`:'まだ着ていません'}${goal&&need>0?` ・ あと<b>${need}</b>回着ると1回¥${goal.toLocaleString()}`:''}</p>`:'<p class="muted">値段を入れると、1回あたりの値段と「元を取る」目標がわかります（編集から）</p>'}
+ <div class="row" style="padding:6px 0 0">${it.cs?`<button class="btn sm" data-act="careDone" data-id="${it.id}">${it.cs==='wash'?'洗い終わった':'受け取った'}</button>`:`${n?`<button class="btn sm ghost" data-act="careWash" data-id="${it.id}">洗濯に出す</button>`:''}<button class="btn sm ghost" data-act="careClean" data-id="${it.id}">クリーニングに出す</button>`}</div></div>`}
+function renderCare(){const el=$('#care');if(!el)return;const W=S.items.filter(i=>i.cs==='wash'),C=S.items.filter(i=>i.cs==='clean'),N=S.items.filter(i=>!i.cs&&needWash(i));
+ el.innerHTML=W.length||C.length||N.length?`<div class="card"><h3>お手入れ</h3>
+ ${C.length?`<p class="fl">クリーニング中（${C.length}）</p>${C.map(i=>`<div class="wl" data-act="detail" data-id="${i.id}" style="cursor:pointer"><span class="sw-dot" style="background:${i.color}"></span><b>${esc(i.name)}</b><small class="${i.pick&&i.pick<=lday()?'late':''}">${i.pick?`${md(i.pick)} 受け取り${i.pick<lday()?'日を過ぎています':i.pick===lday()?'日（今日）':'予定'}`:'受け取り日が未設定'}</small></div>`).join('')}`:''}
+ ${W.length?`<p class="fl">洗濯中（${W.length}）</p><div class="mlist hs" style="padding-left:0">${W.map(i=>pk(i,false)).join('')}</div>`:''}
+ ${N.length?`<p class="fl">そろそろ洗いどき（${N.length}）</p><div class="mlist hs" style="padding-left:0">${N.map(i=>pk(i,false)).join('')}</div>`:''}</div>`:''}
+const careAlert=()=>{const C=S.items.filter(i=>i.cs==='clean'&&i.pick&&i.pick<=lday());return C.length?`<p class="td-warn">クリーニングの受け取り日です：${C.map(i=>esc(i.name)).join('、')}</p>`:''};
 
 /* ---------- SVG drawing ---------- */
 const L=x=>(100-x).toFixed(1),R=x=>(100+x).toFixed(1);
@@ -1327,10 +1381,10 @@ const sortKey=it=>{const {h,s,l}=hsl(it.color);return s<.18?400+(1-l)*100:h};
 const hangSort=(a,b)=>HANG.indexOf(a.cat)-HANG.indexOf(b.cat)||sortKey(a)-sortKey(b);
 const kOf=it=>(.8+(it.id.charCodeAt(0)%9)/20).toFixed(2),PW={tops:116,outer:124,dress:112,bottoms:100};
 const HK='<path class="hk" d="M70,26 V12 C70,3 80,1 80,9" fill="none" stroke-width="2.6" stroke-linecap="round"/>';
-function hangPhoto(it){const bt=it.cat==='bottoms';return`<div class="hang pht${bt?' bt':''}${it.box?' stored':''}${it.hg?' own':''}${it.lent?' lent':it.sell?' sell':''}" data-act="detail" data-id="${it.id}" style="--k:${kOf(it)};--pw:${PW[it.cat]}"><svg class="hgr" viewBox="0 0 140 60">${HK}${it.hg?'':bt?'<path class="hg hgb" d="M18,34 H122" stroke-linecap="round"/><rect class="hgf" x="28" y="31" width="6" height="11" rx="1.5"/><rect class="hgf" x="106" y="31" width="6" height="11" rx="1.5"/>':'<path class="hg hgb" d="M70,25 C60,29 30,36 14,42 Q9,44.5 15,45 L125,45 Q131,44.5 126,42 C110,36 80,29 70,25 Z" fill="none" stroke-linejoin="round"/>'}</svg><img src="${it.photo}" alt="${esc(it.name)}" draggable="false">${tagH(it)}</div>`}
+function hangPhoto(it){const bt=it.cat==='bottoms';return`<div class="hang pht${bt?' bt':''}${it.box?' stored':''}${it.hg?' own':''}${it.lent?' lent':it.sell?' sell':it.cs==='wash'?' wash':it.cs==='clean'?' clean':''}" data-act="detail" data-id="${it.id}" style="--k:${kOf(it)};--pw:${PW[it.cat]}"><svg class="hgr" viewBox="0 0 140 60">${HK}${it.hg?'':bt?'<path class="hg hgb" d="M18,34 H122" stroke-linecap="round"/><rect class="hgf" x="28" y="31" width="6" height="11" rx="1.5"/><rect class="hgf" x="106" y="31" width="6" height="11" rx="1.5"/>':'<path class="hg hgb" d="M70,25 C60,29 30,36 14,42 Q9,44.5 15,45 L125,45 Q131,44.5 126,42 C110,36 80,29 70,25 Z" fill="none" stroke-linejoin="round"/>'}</svg><img src="${it.photo}" alt="${esc(it.name)}" draggable="false">${tagH(it)}</div>`}
 const tagH=it=>it.brand||it.size?`<span class="tg">${it.brand?`<b>${esc(it.brand)}</b>`:''}${it.size?`<i>${esc(it.size)}</i>`:''}</span>`:'';
 const specH=it=>{const r=[['ブランド',it.brand],['サイズ',it.size],['素材',it.mat],['購入店',it.shop],['価格',it.price?'¥'+(+it.price).toLocaleString():''],['購入日',it.bought]].filter(x=>x[1]);return r.length?`<dl class="spec">${r.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''};
-const hangHTML=it=>it.cut&&it.photo?hangPhoto(it):`<div class="hang${it.box?' stored':''}${it.lent?' lent':it.sell?' sell':''}" data-act="detail" data-id="${it.id}" style="--k:${kOf(it)}">${itemSVG(it)}${tagH(it)}</div>`;
+const hangHTML=it=>it.cut&&it.photo?hangPhoto(it):`<div class="hang${it.box?' stored':''}${it.lent?' lent':it.sell?' sell':it.cs==='wash'?' wash':it.cs==='clean'?' clean':''}" data-act="detail" data-id="${it.id}" style="--k:${kOf(it)}">${itemSVG(it)}${tagH(it)}</div>`;
 const itemVis=it=>it.cut&&it.photo?`<img class="cut" src="${it.photo}" alt="">`:itemSVG(it);
 const pk=(it,on,act='detail')=>`<div class="pk ${on?'on':''}${it.virtual?' v':''}" data-act="${act}" data-id="${it.id}">${itemVis(it)}<span>${it.virtual?'＋ ':''}${esc(it.name)}</span></div>`;
 function drop(sel){if(G)G.from(sel,{y:-22,opacity:0,stagger:.03,duration:.5,ease:'back.out(1.7)',clearProps:'opacity,transform'})}
@@ -1353,7 +1407,7 @@ function renderDress(){renderAvatar();$('#avCta').innerHTML=S.profile.photoAv?''
  const list=[...(COSME[dSlot]?S.cosme.filter(i=>i.kind===dSlot):S.items.filter(i=>i.cat===dSlot)),...Object.values(S.virtual).filter(v=>v.cat===dSlot)];
  $('#vbar').innerHTML=Object.values(S.outfit).map(id=>S.virtual[id]).filter(Boolean).map(v=>`<div class="buy" style="margin:8px 12px">${itemSVG(v)}<div style="flex:1;min-width:0"><b>${esc(v.name)}</b><small>試着中（まだ持っていないアイテム）</small><div class="row">${shopBtns(v)}<button class="btn sm" data-act="own" data-id="${v.id}">買った！</button></div></div></div>`).join('');
  $('#picker').innerHTML=list.map(i=>pk(i,S.outfit[dSlot]===i.id,'wear')).join('')||'<p class="muted" style="padding:20px">まだアイテムがありません。クローゼットの＋から追加してね</p>'}
-function renderSeason(){renderAna();renderSecond();renderDiary();renderBoxes();animAna();
+function renderSeason(){renderAna();renderSecond();renderManne();renderCare();renderDiary();renderBoxes();animAna();
  $('#sSeaChips').innerHTML=SO.map(k=>chip('sSea',k,SEASONS[k]+(k===nextSeason()?'（次の季節）':''),sSea===k)).join('');
  const own=S.items.filter(i=>i.seasons.includes(sSea)),n=SEASONS[sSea],cnt=c=>own.filter(i=>i.cat===c).length;
  $('#bigStat').innerHTML=`${n}に着られるアウターは<b>${cnt('outer')}</b>着。買う前にチェック！`;
@@ -1411,7 +1465,7 @@ function scoreIt(it,sc,pc){const {l,s}=hsl(it.color);let v=(sc.w[it.type]||0)*.6
 function harm(a,b){const A=hsl(a.color),B=hsl(b.color);let v=Math.abs(A.l-B.l)>.22?.5:0;if(A.s>=.18&&B.s>=.18){const dh=Math.min(Math.abs(A.h-B.h),360-Math.abs(A.h-B.h));v+=dh<35?.3:dh>100?-.4:0}return v}
 const shopBtns=v=>{const q=encodeURIComponent(`${v.cn||cname(v.color)} ${TYPES[v.type].n} レディース`);return`<a class="btn sm ghost" href="https://search.rakuten.co.jp/search/mall/${q}/" target="_blank" rel="noopener sponsored">楽天で探す</a><a class="btn sm ghost" href="https://www.amazon.co.jp/s?k=${q}" target="_blank" rel="noopener sponsored">Amazonで探す</a>`};
 function suggest(){
- const sc=SCENES[scene],pc=S.profile.pc,sea=curSeason(),own=S.items.filter(i=>!i.box&&!i.lent&&i.seasons.includes(sea)),by=c=>own.filter(i=>i.cat===c);
+ const sc=SCENES[scene],pc=S.profile.pc,sea=curSeason(),own=S.items.filter(i=>!i.box&&!i.lent&&!i.cs&&i.seasons.includes(sea)),by=c=>own.filter(i=>i.cat===c);
  const combos=[];by('tops').forEach(t=>by('bottoms').forEach(b=>combos.push({tops:t,bottoms:b,v:scoreIt(t,sc,pc)+scoreIt(b,sc,pc)+harm(t,b)+Math.random()*.3})));by('dress').forEach(d=>combos.push({dress:d,v:scoreIt(d,sc,pc)*2+.3+Math.random()*.3}));
  combos.sort((a,b)=>b.v-a.v);const used=new Set(),picked=[];for(const c of combos){const k=(c.tops||c.dress).id;if(used.has(k))continue;used.add(k);picked.push(c);if(picked.length===3)break}
  const outerOn=sea==='winter'||sea==='autumn',best=(cat,base)=>by(cat).map(i=>({i,v:scoreIt(i,sc,pc)+(sc.want.includes(i.type)?1:0)+harm(base,i)*.5})).sort((a,b)=>b.v-a.v)[0]?.i;
@@ -1453,7 +1507,7 @@ function openDetail(id){const it=getItem(id);if(!it)return;const C=it.cat==='cos
  openSheet(`<div class="d-vis">${itemVis(it)}${it.photo&&!it.cut?`<img src="${it.photo}" alt="">`:''}</div>
  ${it.brand?`<p class="brand">${esc(it.brand)}</p>`:''}<h3 class="sh-title" style="margin-top:${it.brand?2:12}px">${esc(it.name)}</h3><p class="muted">${C?COSME[it.kind]:TYPES[it.type].n} ・ ${cname(it.color)}</p>${specH(it)}${C?cosH(it):''}
  ${C?'':`<div class="d-meta">${SO.map(k=>`<span class="chip sm ${it.seasons.includes(k)?'on':''}">${SEASONS[k]}</span>`).join('')}</div>
- <div class="kv"><div><b>${it.wear||0}</b><span>着用回数</span></div><div><b>${it.last?it.last.slice(5).replace('-','/'):'—'}</b><span>最後に着た日</span></div><div><b>${cpw}</b><span>1回あたり</span></div></div>
+ <div class="kv"><div><b>${it.wear||0}</b><span>着用回数</span></div><div><b>${it.last?it.last.slice(5).replace('-','/'):'—'}</b><span>最後に着た日</span></div><div><b>${cpw}</b><span>1回あたり</span></div></div>${careH(it)}
  <p class="fl" style="margin-top:0">洗い方</p><div class="care">${it.care.length?it.care.map(k=>`<span>${CARE[k]}</span>`).join(''):'<span>未登録</span>'}</div>
  ${it.tagPhoto?`<img class="tagimg" src="${it.tagPhoto}" alt="洗濯タグ">`:''}${it.memo?`<p style="margin-top:10px;font-size:13px">${esc(it.memo)}</p>`:''}`}
  ${it.virtual?`<div class="row" style="padding:14px 0 0">${shopBtns(it)}<button class="btn sm ghost" data-act="wishV" data-id="${id}">ほしいもの</button></div><div class="row" style="padding:8px 0 0"><button class="btn ghost" data-act="tryon" data-id="${id}">着せてみる</button><button class="btn accent" data-act="own" data-id="${id}">買った！しまう</button></div>`
@@ -1509,11 +1563,21 @@ const ACT={
  slot:el=>{dSlot=el.dataset.k;renderDress()},
  wear:el=>{const it=getItem(el.dataset.id),s=slotOf(it);if(S.outfit[s]===it.id)delete S.outfit[s];else putOn(S.outfit,it);save();renderDress();swish($('.av-stage'));if(G)G.from('#avatar',{scale:.97,duration:.5,ease:'back.out(2)',transformOrigin:'50% 100%'})},
  undress:()=>{S.outfit={};save();renderDress()},
- wearToday:el=>{burst(el);swish($('.av-stage'));S.diary=S.diary||{};S.diary[lday()]={...S.outfit};const t=iso(new Date());let n=0;Object.values(S.outfit).forEach(id=>{const it=S.items.find(i=>i.id===id);if(it&&it.last!==t){it.wear=(it.wear||0)+1;it.last=t;n++}});save();toast(n?`今日のコーデを記録しました（${n}点）`:'今日はもう記録済みです')},
+ wearToday:el=>{burst(el);swish($('.av-stage'));S.diary=S.diary||{};S.diary[lday()]={...S.outfit};const who=meetToday();if(who.length)S.diary[lday()].who=[...who];else setTimeout(()=>{MS=[];meetSheet('ask')},1300);Object.values(S.outfit).forEach(id=>{const x=S.items.find(i=>i.id===id);if(x&&x.lastW!==lday()){x.ww=(x.ww||0)+1;x.lastW=lday()}});const t=iso(new Date());let n=0;Object.values(S.outfit).forEach(id=>{const it=S.items.find(i=>i.id===id);if(it&&it.last!==t){it.wear=(it.wear||0)+1;it.last=t;n++}});save();toast(n?`今日のコーデを記録しました（${n}点）`:'今日はもう記録済みです')},
  sSea:el=>{sSea=el.dataset.k;renderSeason();drop('#sRail .hang')},
  check:()=>{const t=$('#c-type').value,c=$('#c-color').value,sim=similar(t,c);$('#checkRes').innerHTML=sim.length?`<div class="warn"><b>ちょっと待って！似た服を${sim.length}点持っています</b><div class="mlist hs" style="padding-left:0">${sim.map(i=>pk(i,false)).join('')}</div></div>`:`<div class="ok"><b>似た服は持っていません。</b><br>新しい仲間としてお迎えOK！</div>`},
  pcol:el=>{S.profile[el.dataset.k]=el.dataset.c;save();applyLook();renderMe()},
  camIntro:()=>camIntro(),
+ meetPick:()=>{MS=[...meetToday()];meetSheet()},
+ meetTog:el=>{const n=el.dataset.n;MS=MS.includes(n)?MS.filter(x=>x!==n):[...MS,n];el.classList.toggle('on');const h=$('#ppHist');if(h)h.innerHTML=histH(MS)},
+ meetAdd:el=>{const v=($('#pp-new').value||'').trim().slice(0,12);if(!v)return;S.people=[...new Set([...(S.people||[]),v])];if(!MS.includes(v))MS.push(v);save();meetSheet(el.dataset.m)},
+ meetDone:el=>{if(el.dataset.m==='ask'){const d=(S.diary||{})[lday()];if(d&&MS.length)d.who=[...MS];S.meet={d:lday(),who:[...MS]};save();closeSheet();toast(MS.length?`${MS.join('・')}さんと会った日として記録しました`:'記録しました')}else{S.meet={d:lday(),who:[...MS]};S.today=null;save();closeSheet();go('closet');renderToday(false)}},
+ newTry:el=>{const p=NEWP[+el.dataset.i];if(!p)return;const mk={};['lip','cheek','eye','bag','shoes'].forEach(k=>{if(S.outfit[k])mk[k]=S.outfit[k]});S.outfit={...p.o,...mk};save();go('dress');toast('はじめての組み合わせ、どうですか？')},
+ feel:el=>{S.feel=[...(S.feel||[]),{d:lday(),v:+el.dataset.v}];save();toast(+el.dataset.v>0?'寒がり寄りに学習しました':+el.dataset.v<0?'暑がり寄りに学習しました':'ちょうどよかったんですね');renderToday(false)},
+ careWash:el=>{const i=getItem(el.dataset.id);if(!i)return;i.cs='wash';save();renderAll();openDetail(i.id)},
+ careClean:el=>{const i=getItem(el.dataset.id);if(!i)return;openSheet(`<h3 class="sh-title">クリーニングに出す</h3><p class="muted">${esc(i.name)}</p><label class="fl">受け取り予定日<input type="date" id="cl-d" value="${lday(new Date(Date.now()+7*864e5))}"></label><button class="btn accent wide" data-act="careCleanSave" data-id="${i.id}">記録する</button>`)},
+ careCleanSave:el=>{const i=getItem(el.dataset.id);if(!i)return;i.cs='clean';i.pick=$('#cl-d').value;save();closeSheet();renderAll();toast('受け取り日になったら、今日のコーデでお知らせします')},
+ careDone:el=>{const i=getItem(el.dataset.id);if(!i)return;delete i.cs;delete i.pick;i.ww=0;save();renderAll();openDetail(i.id)},
  buyStart:()=>buyStart(),tripStart:()=>tripStart(),tripGo:()=>tripGo(),
  buyManual:()=>{BJ={type:'blouse',color:'#efe6d8',photo:'',cut:false,price:''};buyShow()},
  bjWish:()=>{if(BJ){wishAdd({type:BJ.type,color:BJ.color});closeSheet()}},
@@ -1534,7 +1598,7 @@ const ACT={
  locGeo:()=>{if(!navigator.geolocation)return toast('この端末では現在地を使えません');navigator.geolocation.getCurrentPosition(q=>{S.loc={n:'現在地',ll:[+q.coords.latitude.toFixed(1),+q.coords.longitude.toFixed(1)]};S.today=null;save();closeSheet();renderToday()},()=>toast('現在地を取得できませんでした'),{timeout:8000,maximumAge:36e5})},
  diaryMv:el=>{DM+=+el.dataset.d;renderDiary()},
  diaryDay:el=>{const o=(S.diary||{})[el.dataset.k];if(!o)return;const its=Object.values(o).map(getItem).filter(x=>x&&x.cat!=='cosme');const [y,m,d]=el.dataset.k.split('-');
-  openSheet(`<p class="jt" style="color:var(--accent)">${+m}月${+d}日のコーデ</p><div class="ba" style="margin-top:10px"><figure>${miniAv(o)}</figure></div><div class="its">${its.map(x=>`<span class="th" data-act="detail" data-id="${x.id}">${itemVis(x)}<small>${esc(x.name)}</small></span>`).join('')}</div><button class="btn accent wide" data-act="diaryWear" data-k="${el.dataset.k}">このコーデをもう一度着る</button>`)},
+  openSheet(`<p class="jt" style="color:var(--accent)">${+m}月${+d}日のコーデ</p><div class="ba" style="margin-top:10px"><figure>${miniAv(o)}</figure></div><div class="its">${its.map(x=>`<span class="th" data-act="detail" data-id="${x.id}">${itemVis(x)}<small>${esc(x.name)}</small></span>`).join('')}</div>${o.who?`<p class="muted">会った人：${o.who.map(esc).join('、')}</p>`:''}<button class="btn accent wide" data-act="diaryWear" data-k="${el.dataset.k}">このコーデをもう一度着る</button>`)},
  diaryWear:el=>{const o=(S.diary||{})[el.dataset.k];if(!o)return;S.outfit={...o};save();closeSheet();go('dress')},hgTog:el=>{const it=getItem(el.dataset.id);if(!it)return;it.hg=!it.hg;save();renderAll();openDetail(it.id)},
  pubGo:()=>pubGo(),pubOff:()=>{if(confirm('クローゼットの公開をやめますか？'))pubOff()},visit:el=>visit(el.dataset.id),visitClose:()=>{$('#visit')?.remove();VISIT=null},
  ovDetail:el=>{const it=VISIT?.its.find(i=>i.id===el.dataset.id);if(!it)return;openSheet(`<div class="d-vis"><img class="cut" src="${it.photo}" alt=""></div>${it.brand?`<p class="brand">${esc(it.brand)}</p>`:''}<h3 class="sh-title" style="margin-top:${it.brand?2:12}px">${esc(it.name)}</h3><p class="muted">${TYPES[it.type].n} ・ ${cname(it.color)}${it.size?' ・ '+esc(it.size):''}</p><div class="row" style="padding:14px 0 0">${shopBtns({type:it.type,color:it.color})}</div><button class="btn accent wide" data-act="ovWish" data-id="${it.id}">ほしいものに追加</button>`)},
