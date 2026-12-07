@@ -418,6 +418,19 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 .dy{position:relative;aspect-ratio:.82;border:0;border-radius:10px;background:var(--bg);padding:0;font-size:10px;color:var(--muted);overflow:hidden}
 .dy span{position:absolute;top:3px;left:5px;z-index:1}.dy.td{box-shadow:0 0 0 1.5px var(--ink)}.dy.on{background:linear-gradient(#f4efe9,#e6ded3);cursor:pointer;color:var(--ink)}
 .dy img,.dy svg{position:absolute;left:10%;top:22%;width:80%;height:72%;object-fit:contain}
+/* v16 second life */
+.sec2 .s2-top{display:flex;gap:14px;align-items:center;margin:4px 0 10px}
+.s2-g{--p:0;width:80px;height:80px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;align-content:center;background:radial-gradient(closest-side,var(--surface) 80%,transparent 81%),conic-gradient(var(--ink) calc(var(--p)*1%),#ebe5dd 0)}
+.s2-g b{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1;font-weight:500}.s2-g small{font-size:12px}.s2-g span{font-size:9.5px;color:var(--muted);letter-spacing:.1em}
+.s2-v{font-size:13px;line-height:1.75;margin:0}.s2-v b{font-family:'Cormorant Garamond',serif;font-size:24px;margin:0 2px;font-weight:600}.s2-v .yen{color:var(--accent)}
+.pk.s2{position:relative}.pk.s2 em{position:absolute;top:6px;right:6px;font-style:normal;font-size:9px;background:var(--ink);color:#fff;border-radius:999px;padding:1px 6px}.pk.s2 strong{display:block;font-size:12px;font-family:'Cormorant Garamond',serif;font-weight:600;color:var(--accent)}
+.s2-sold{font-size:12px;margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(#fbf6f0,#f3ebe1)}.s2-sold b{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--accent)}
+.s2-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.s2-acts>*{border:0;background:var(--surface);border-radius:16px;padding:14px 12px;text-align:left;box-shadow:0 0 0 1px rgba(23,20,18,.07);text-decoration:none;color:var(--ink);cursor:pointer;transition:transform .2s var(--ease)}.s2-acts>*:active{transform:scale(.97)}
+.s2-acts b{display:block;font-family:'Shippori Mincho',serif;font-size:17px;font-weight:500}.s2-acts small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.selltx{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.7;background:var(--surface);margin-top:5px;resize:vertical;color:var(--ink)}
+.hang.lent,.hang.sell{opacity:.6}.hang.lent::after,.hang.sell::after{position:absolute;left:50%;top:45%;transform:translateX(-50%);color:#fff;font-size:10px;padding:2px 8px;border-radius:999px;letter-spacing:.1em;white-space:nowrap}
+.hang.lent::after{content:'貸出中';background:#5c6a84}.hang.sell::after{content:'出品中';background:var(--accent)}
+.wl small{display:block;width:100%;font-size:10.5px;color:var(--muted);margin-top:-4px;padding-left:26px}
 </style>
 </head>
 <body>
@@ -487,6 +500,7 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
       <h2 class="title">クローゼット診断</h2>
       <p class="lead">今ある服の構成と、次に買うと良い1着を見える化。衣替えやダブり買いのチェックもここで。</p>
       <div id="ana"></div>
+      <div id="second"></div>
       <div id="diary"></div>
       <h2 class="title" style="font-size:19px;margin-top:14px">衣替え</h2>
       <div class="chips" id="sSeaChips"></div>
@@ -1003,7 +1017,7 @@ const WXI={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M
  cloud:'<path d="M7 18h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 18z"/>',rain:'<path d="M7 14h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',snow:'<path d="M7 14h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 14zM8 18h.01M12 20h.01M16 18h.01"/>'};
 // one outfit a day: warm enough for the temperature, not worn in the last days, colors that go together; seeded by date so it stays put
 function todayLook(wx,sh=0){const t=(wx.max+wx.min)/2,seed=[...lday()].reduce((a,c)=>a*31+c.charCodeAt(0),7)%9973+sh*101,rnd=k=>((Math.sin(seed+k*13.7)*1e4)%1+1)%1,pc=S.profile.pc;
- const own=S.items.filter(i=>!i.box&&!i.virtual),warm=t<12?['knit','shirt']:t<18?['knit','shirt','blouse']:t<24?['blouse','shirt','tee','knit']:['tee','blouse'],
+ const own=S.items.filter(i=>!i.box&&!i.virtual&&!i.lent),warm=t<12?['knit','shirt']:t<18?['knit','shirt','blouse']:t<24?['blouse','shirt','tee','knit']:['tee','blouse'],
   fresh=i=>i.last&&(Date.now()-new Date(i.last))/864e5<3?-.6:0,sc=(i,k)=>pcScore(i.color,pc)+fresh(i)+rnd(k)*.8;
  let T=own.filter(i=>i.cat==='tops'&&warm.includes(i.type));if(!T.length)T=own.filter(i=>i.cat==='tops');
  const B=own.filter(i=>i.cat==='bottoms'),D=own.filter(i=>i.cat==='dress'&&t>=15),c=[];
@@ -1028,6 +1042,41 @@ function renderDiary(){const el=$('#diary');if(!el)return;const D=S.diary||{},no
  const n=Object.keys(D).filter(k=>k.startsWith(pre)).length;
  el.innerHTML=`<div class="card"><div class="dy-h"><button class="cam-x dark" data-act="diaryMv" data-d="-1" aria-label="前の月">‹</button><h3>${y}年${mo+1}月のコーデ日記</h3><button class="cam-x dark" data-act="diaryMv" data-d="1" aria-label="次の月">›</button></div>
  <p class="muted" style="text-align:center">${n?`${n}日分の記録`:'着せ替えの「今日これを着る」で、その日のコーデが記録されます'}</p><div class="dy-w">${[...'日月火水木金土'].map(w=>`<b>${w}</b>`).join('')}</div><div class="dy-g">${cells}</div></div>`}
+
+
+/* ---------- second life: sell, lend or donate the clothes you don't wear ---------- */
+const BASEV={tops:1500,bottoms:1800,dress:2500,outer:4000,bag:3000,shoes:2000,acc:1000};
+const idleD=i=>Math.max(0,Math.floor((Date.now()-new Date(i.last||i.bought||'2025-06-01'))/864e5));
+// flea-market price guide: purchase price (or a typical price) x how old it is
+function resale(i){const m=i.bought?(Date.now()-new Date(i.bought))/2629e6:12,f=m<12?.45:m<24?.35:.25,b=+i.price||BASEV[i.cat]/.35;return Math.max(300,Math.round(b*f/100)*100)}
+const sleepers=()=>S.items.filter(i=>!i.box&&!i.lent&&!i.virtual&&!(i.keep&&i.keep>lday())&&idleD(i)>=90).sort((a,b)=>idleD(b)-idleD(a));
+function renderSecond(){const el=$('#second');if(!el)return;const sl=sleepers(),val=sl.reduce((a,i)=>a+resale(i),0),own=S.items.filter(i=>!i.virtual),rate=own.length?Math.round(own.filter(i=>idleD(i)<90).length/own.length*100):0,
+  lent=S.items.filter(i=>i.lent),sell=S.items.filter(i=>i.sell),sold=S.sold||[],sum=sold.reduce((a,x)=>a+(+x.price||0),0);
+ el.innerHTML=`<div class="card sec2"><h3>眠っている服に、次の出番を</h3>
+ <div class="s2-top"><div class="s2-g" style="--p:${rate}"><b>${rate}<small>%</small></b><span>稼働率</span></div><div><p class="s2-v">眠っている服 <b>${sl.length}</b>着<br>フリマなら約 <b class="yen">¥${val.toLocaleString()}</b></p><p class="muted">90日以上着ていない服と、フリマ相場の目安です</p></div></div>
+ ${sl.length?`<div class="mlist hs" style="padding-left:0">${sl.slice(0,12).map(i=>`<div class="pk s2" data-act="second" data-id="${i.id}">${itemVis(i)}<span>${esc(i.name)}</span><em>${idleD(i)}日</em><strong>¥${resale(i).toLocaleString()}</strong></div>`).join('')}</div><p class="muted" style="margin-top:6px">タップして「売る・貸す・寄付・まだ着る」を選べます</p>`:'<p class="muted">全部ちゃんと着ています。すばらしい！</p>'}
+ ${sell.length?`<p class="fl">出品中（${sell.length}）</p><div class="mlist hs" style="padding-left:0">${sell.map(i=>pk(i,false,'second')).join('')}</div>`:''}
+ ${lent.length?`<p class="fl">貸し出し中（${lent.length}）</p>${lent.map(i=>`<div class="wl" data-act="second" data-id="${i.id}" style="cursor:pointer"><span class="sw-dot" style="background:${i.color}"></span><b>${esc(i.name)}</b><small>${esc(i.lent.to)}さん${i.lent.due?` ・ ${+i.lent.due.slice(5,7)}/${+i.lent.due.slice(8)}に返却予定${i.lent.due<lday()?'（過ぎています）':''}`:''}</small></div>`).join('')}`:''}
+ ${sold.length?`<p class="s2-sold">これまでに ${sold.length}着 を手放して <b>¥${sum.toLocaleString()}</b> になりました</p>`:''}</div>`}
+function secondSheet(id){const i=getItem(id);if(!i)return;
+ if(i.lent)return openSheet(`<div class="d-vis" style="min-height:200px">${itemVis(i)}</div><h3 class="sh-title" style="margin-top:12px">${esc(i.name)}</h3><p class="muted">${esc(i.lent.to)}さんに貸し出し中${i.lent.due?`（${i.lent.due} に返却予定）`:''}</p><button class="btn accent wide" data-act="lendBack" data-id="${id}">返ってきた</button>`);
+ openSheet(`<div class="d-vis" style="min-height:200px">${itemVis(i)}</div><h3 class="sh-title" style="margin-top:12px">この服、どうする？</h3><p class="muted">${esc(i.name)} ・ ${idleD(i)}日着ていません ・ フリマ相場の目安 約¥${resale(i).toLocaleString()}</p>
+ <div class="s2-acts"><button data-act="sellPrep" data-id="${id}"><b>売る</b><small>出品文と出品用の写真を自動で作ります</small></button><button data-act="lendPrep" data-id="${id}"><b>貸す</b><small>貸した相手と返却日を記録</small></button>
+ <a href="https://www.google.com/search?q=${encodeURIComponent('古着 回収 寄付 '+(S.loc&&S.loc.n!=='現在地'?S.loc.n:''))}" target="_blank" rel="noopener"><b>寄付・リサイクル</b><small>近くの回収先を探す</small></a><button data-act="keepIt" data-id="${id}"><b>まだ着る</b><small>60日間この候補から外します</small></button></div>
+ ${i.sell?`<div class="row" style="padding:12px 0 0"><button class="btn sm" data-act="soldIt" data-id="${id}">売れた！</button><button class="btn sm ghost" data-act="sellStop" data-id="${id}">出品をやめる</button></div>`:''}`)}
+function sellText(i){const t=TYPES[i.type]?.n||'';return`【${i.brand||'ノーブランド'}】${i.name}${i.size?`（${i.size}）`:''}\n\nブランド：${i.brand||'—'}\nアイテム：${t}\nサイズ：${i.size||'—'}\nカラー：${cname(i.color)}\n${i.mat?`素材：${i.mat}\n`:''}${i.bought?`購入時期：${i.bought.slice(0,4)}年${+i.bought.slice(5,7)}月\n`:''}着用回数：${i.wear||0}回\n\n状態：目立った傷や汚れはありません（お手元で確認して書き換えてください）\n自宅で保管していたものです。ご理解のある方にお願いいたします。\n\n#${(i.brand||'ノーブランド').replace(/\s/g,'')} #${t} #${cname(i.color)}`}
+function sellPrep(id){const i=getItem(id);if(!i)return;const q=encodeURIComponent([i.brand,TYPES[i.type]?.n].filter(Boolean).join(' '));
+ openSheet(`<h3 class="sh-title">出品の準備</h3><p class="muted">フリマ相場の目安：約¥${resale(i).toLocaleString()}</p><p class="fl">出品文（そのまま貼り付けられます）</p><textarea id="sellTx" rows="11" class="selltx">${esc(sellText(i))}</textarea>
+ <div class="row" style="padding:8px 0 0"><button class="btn sm" data-act="sellCopy">出品文をコピー</button><button class="btn sm ghost" data-act="sellImg" data-id="${id}">出品用の写真を作る</button></div>
+ <p class="fl">相場を見る</p><div class="row" style="padding:4px 0 0"><a class="btn sm ghost" href="https://jp.mercari.com/search?keyword=${q}" target="_blank" rel="noopener">メルカリで見る</a><a class="btn sm ghost" href="https://fril.jp/s?query=${q}" target="_blank" rel="noopener">ラクマで見る</a></div>
+ <button class="btn accent wide" data-act="sellMark" data-id="${id}">出品した（出品中にする）</button>`)}
+// square listing photo: the cut-out item on a soft studio background
+async function sellImg(id){const i=getItem(id);if(!i)return;const W=1080,c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d'),g=x.createRadialGradient(W/2,W*.4,W*.1,W/2,W/2,W*.75);g.addColorStop(0,'#fbf9f6');g.addColorStop(1,'#e9e3da');x.fillStyle=g;x.fillRect(0,0,W,W);
+ const im=await new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);if(i.photo&&i.cut)m.src=i.photo;else{const h=HANG.includes(i.cat),v=h?VB[i.type]:[0,0,80,80],defs=$('svg defs').outerHTML.replace(/<image[^>]*>(<\/image>)?/g,'');m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(' ')}" width="${v[2]*5}" height="${v[3]*5}">${defs}${h?garment(i.type,i.color,P0,false):shelfSVG(i)}</svg>`)}});
+ if(!im)return toast('写真を作れませんでした');const k=Math.min(W*.78/im.width,W*.78/im.height);x.save();x.shadowColor='rgba(0,0,0,.2)';x.shadowBlur=40;x.shadowOffsetY=20;x.drawImage(im,(W-im.width*k)/2,(W-im.height*k)/2,im.width*k,im.height*k);x.restore();
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),f=new File([blob],'listing.jpg',{type:'image/jpeg'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='listing.jpg';a.click();toast('出品用の写真を保存しました')}}
+function lendPrep(id){const i=getItem(id);if(!i)return;openSheet(`<h3 class="sh-title">${esc(i.name)}を貸す</h3><label class="fl">貸す相手<input id="ld-to" maxlength="20" placeholder="例：ゆき"></label><label class="fl">返してもらう日<input type="date" id="ld-due" value="${lday(new Date(Date.now()+14*864e5))}"></label><button class="btn accent wide" data-act="lendSave" data-id="${id}">貸し出しを記録する</button>`)}
 
 /* ---------- SVG drawing ---------- */
 const L=x=>(100-x).toFixed(1),R=x=>(100+x).toFixed(1);
@@ -1196,10 +1245,10 @@ const sortKey=it=>{const {h,s,l}=hsl(it.color);return s<.18?400+(1-l)*100:h};
 const hangSort=(a,b)=>HANG.indexOf(a.cat)-HANG.indexOf(b.cat)||sortKey(a)-sortKey(b);
 const kOf=it=>(.8+(it.id.charCodeAt(0)%9)/20).toFixed(2),PW={tops:116,outer:124,dress:112,bottoms:100};
 const HK='<path class="hk" d="M70,26 V12 C70,3 80,1 80,9" fill="none" stroke-width="2.6" stroke-linecap="round"/>';
-function hangPhoto(it){const bt=it.cat==='bottoms';return`<div class="hang pht${bt?' bt':''}${it.box?' stored':''}${it.hg?' own':''}" data-act="detail" data-id="${it.id}" style="--k:${kOf(it)};--pw:${PW[it.cat]}"><svg class="hgr" viewBox="0 0 140 60">${HK}${it.hg?'':bt?'<path class="hg hgb" d="M18,34 H122" stroke-linecap="round"/><rect class="hgf" x="28" y="31" width="6" height="11" rx="1.5"/><rect class="hgf" x="106" y="31" width="6" height="11" rx="1.5"/>':'<path class="hg hgb" d="M70,25 C60,29 30,36 14,42 Q9,44.5 15,45 L125,45 Q131,44.5 126,42 C110,36 80,29 70,25 Z" fill="none" stroke-linejoin="round"/>'}</svg><img src="${it.photo}" alt="${esc(it.name)}" draggable="false">${tagH(it)}</div>`}
+function hangPhoto(it){const bt=it.cat==='bottoms';return`<div class="hang pht${bt?' bt':''}${it.box?' stored':''}${it.hg?' own':''}${it.lent?' lent':it.sell?' sell':''}" data-act="detail" data-id="${it.id}" style="--k:${kOf(it)};--pw:${PW[it.cat]}"><svg class="hgr" viewBox="0 0 140 60">${HK}${it.hg?'':bt?'<path class="hg hgb" d="M18,34 H122" stroke-linecap="round"/><rect class="hgf" x="28" y="31" width="6" height="11" rx="1.5"/><rect class="hgf" x="106" y="31" width="6" height="11" rx="1.5"/>':'<path class="hg hgb" d="M70,25 C60,29 30,36 14,42 Q9,44.5 15,45 L125,45 Q131,44.5 126,42 C110,36 80,29 70,25 Z" fill="none" stroke-linejoin="round"/>'}</svg><img src="${it.photo}" alt="${esc(it.name)}" draggable="false">${tagH(it)}</div>`}
 const tagH=it=>it.brand||it.size?`<span class="tg">${it.brand?`<b>${esc(it.brand)}</b>`:''}${it.size?`<i>${esc(it.size)}</i>`:''}</span>`:'';
 const specH=it=>{const r=[['ブランド',it.brand],['サイズ',it.size],['素材',it.mat],['購入店',it.shop],['価格',it.price?'¥'+(+it.price).toLocaleString():''],['購入日',it.bought]].filter(x=>x[1]);return r.length?`<dl class="spec">${r.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''};
-const hangHTML=it=>it.cut&&it.photo?hangPhoto(it):`<div class="hang${it.box?' stored':''}" data-act="detail" data-id="${it.id}" style="--k:${kOf(it)}">${itemSVG(it)}${tagH(it)}</div>`;
+const hangHTML=it=>it.cut&&it.photo?hangPhoto(it):`<div class="hang${it.box?' stored':''}${it.lent?' lent':it.sell?' sell':''}" data-act="detail" data-id="${it.id}" style="--k:${kOf(it)}">${itemSVG(it)}${tagH(it)}</div>`;
 const itemVis=it=>it.cut&&it.photo?`<img class="cut" src="${it.photo}" alt="">`:itemSVG(it);
 const pk=(it,on,act='detail')=>`<div class="pk ${on?'on':''}${it.virtual?' v':''}" data-act="${act}" data-id="${it.id}">${itemVis(it)}<span>${it.virtual?'＋ ':''}${esc(it.name)}</span></div>`;
 function drop(sel){if(G)G.from(sel,{y:-22,opacity:0,stagger:.03,duration:.5,ease:'back.out(1.7)',clearProps:'opacity,transform'})}
@@ -1222,7 +1271,7 @@ function renderDress(){renderAvatar();$('#avCta').innerHTML=S.profile.photoAv?''
  const list=[...(COSME[dSlot]?S.cosme.filter(i=>i.kind===dSlot):S.items.filter(i=>i.cat===dSlot)),...Object.values(S.virtual).filter(v=>v.cat===dSlot)];
  $('#vbar').innerHTML=Object.values(S.outfit).map(id=>S.virtual[id]).filter(Boolean).map(v=>`<div class="buy" style="margin:8px 12px">${itemSVG(v)}<div style="flex:1;min-width:0"><b>${esc(v.name)}</b><small>試着中（まだ持っていないアイテム）</small><div class="row">${shopBtns(v)}<button class="btn sm" data-act="own" data-id="${v.id}">買った！</button></div></div></div>`).join('');
  $('#picker').innerHTML=list.map(i=>pk(i,S.outfit[dSlot]===i.id,'wear')).join('')||'<p class="muted" style="padding:20px">まだアイテムがありません。クローゼットの＋から追加してね</p>'}
-function renderSeason(){renderAna();renderDiary();renderBoxes();animAna();
+function renderSeason(){renderAna();renderSecond();renderDiary();renderBoxes();animAna();
  $('#sSeaChips').innerHTML=SO.map(k=>chip('sSea',k,SEASONS[k]+(k===nextSeason()?'（次の季節）':''),sSea===k)).join('');
  const own=S.items.filter(i=>i.seasons.includes(sSea)),n=SEASONS[sSea],cnt=c=>own.filter(i=>i.cat===c).length;
  $('#bigStat').innerHTML=`${n}に着られるアウターは<b>${cnt('outer')}</b>着。買う前にチェック！`;
@@ -1267,7 +1316,7 @@ function scoreIt(it,sc,pc){const {l,s}=hsl(it.color);let v=(sc.w[it.type]||0)*.6
 function harm(a,b){const A=hsl(a.color),B=hsl(b.color);let v=Math.abs(A.l-B.l)>.22?.5:0;if(A.s>=.18&&B.s>=.18){const dh=Math.min(Math.abs(A.h-B.h),360-Math.abs(A.h-B.h));v+=dh<35?.3:dh>100?-.4:0}return v}
 const shopBtns=v=>{const q=encodeURIComponent(`${v.cn||cname(v.color)} ${TYPES[v.type].n} レディース`);return`<a class="btn sm ghost" href="https://search.rakuten.co.jp/search/mall/${q}/" target="_blank" rel="noopener sponsored">楽天で探す</a><a class="btn sm ghost" href="https://www.amazon.co.jp/s?k=${q}" target="_blank" rel="noopener sponsored">Amazonで探す</a>`};
 function suggest(){
- const sc=SCENES[scene],pc=S.profile.pc,sea=curSeason(),own=S.items.filter(i=>!i.box&&i.seasons.includes(sea)),by=c=>own.filter(i=>i.cat===c);
+ const sc=SCENES[scene],pc=S.profile.pc,sea=curSeason(),own=S.items.filter(i=>!i.box&&!i.lent&&i.seasons.includes(sea)),by=c=>own.filter(i=>i.cat===c);
  const combos=[];by('tops').forEach(t=>by('bottoms').forEach(b=>combos.push({tops:t,bottoms:b,v:scoreIt(t,sc,pc)+scoreIt(b,sc,pc)+harm(t,b)+Math.random()*.3})));by('dress').forEach(d=>combos.push({dress:d,v:scoreIt(d,sc,pc)*2+.3+Math.random()*.3}));
  combos.sort((a,b)=>b.v-a.v);const used=new Set(),picked=[];for(const c of combos){const k=(c.tops||c.dress).id;if(used.has(k))continue;used.add(k);picked.push(c);if(picked.length===3)break}
  const outerOn=sea==='winter'||sea==='autumn',best=(cat,base)=>by(cat).map(i=>({i,v:scoreIt(i,sc,pc)+(sc.want.includes(i.type)?1:0)+harm(base,i)*.5})).sort((a,b)=>b.v-a.v)[0]?.i;
@@ -1312,7 +1361,7 @@ function openDetail(id){const it=getItem(id);if(!it)return;const C=it.cat==='cos
  <p class="fl" style="margin-top:0">洗い方</p><div class="care">${it.care.length?it.care.map(k=>`<span>${CARE[k]}</span>`).join(''):'<span>未登録</span>'}</div>
  ${it.tagPhoto?`<img class="tagimg" src="${it.tagPhoto}" alt="洗濯タグ">`:''}${it.memo?`<p style="margin-top:10px;font-size:13px">${esc(it.memo)}</p>`:''}`}
  ${it.virtual?`<div class="row" style="padding:14px 0 0">${shopBtns(it)}<button class="btn sm ghost" data-act="wishV" data-id="${id}">ほしいもの</button></div><div class="row" style="padding:8px 0 0"><button class="btn ghost" data-act="tryon" data-id="${id}">着せてみる</button><button class="btn accent" data-act="own" data-id="${id}">買った！しまう</button></div>`
- :`<div class="row" style="padding:14px 0 0"><button class="btn" data-act="tryon" data-id="${id}">着せてみる</button><button class="btn ghost" data-act="edit" data-id="${id}">編集</button><button class="btn ghost" data-act="del" data-id="${id}">削除</button></div>${it.photo&&it.cut&&HANG.includes(it.cat)?`<button class="btn sm ghost wide" data-act="hgTog" data-id="${id}">${it.hg?'アプリのハンガーに掛ける':'ハンガーが二重に見えるときはこちら'}</button>`:''}`}`)}
+ :`<div class="row" style="padding:14px 0 0"><button class="btn" data-act="tryon" data-id="${id}">着せてみる</button><button class="btn ghost" data-act="edit" data-id="${id}">編集</button><button class="btn ghost" data-act="del" data-id="${id}">削除</button></div>${it.photo&&it.cut&&HANG.includes(it.cat)?`<button class="btn sm ghost wide" data-act="hgTog" data-id="${id}">${it.hg?'アプリのハンガーに掛ける':'ハンガーが二重に見えるときはこちら'}</button>`:''}${C?'':`<button class="btn sm ghost wide" data-act="second" data-id="${id}">売る・貸す・手放す</button>`}`}`)}
 function blank(c){return c?{cat:'cosme',kind:'lip',color:'#c25b6e',name:'',brand:''}:{type:'knit',color:'#c7b8e0',name:'',brand:'',seasons:[nextSeason()],care:[],photo:'',tagPhoto:'',price:'',bought:'',memo:''}}
 function openForm(id,cosme){const it=id&&getItem(id);FM=it?JSON.parse(JSON.stringify(it)):blank(cosme);FM._c=it?it.cat==='cosme':!!cosme;FM._new=!it;drawForm()}
 function drawForm(){const f=FM,C=f._c;
@@ -1369,6 +1418,15 @@ const ACT={
  check:()=>{const t=$('#c-type').value,c=$('#c-color').value,sim=similar(t,c);$('#checkRes').innerHTML=sim.length?`<div class="warn"><b>ちょっと待って！似た服を${sim.length}点持っています</b><div class="mlist hs" style="padding-left:0">${sim.map(i=>pk(i,false)).join('')}</div></div>`:`<div class="ok"><b>似た服は持っていません。</b><br>新しい仲間としてお迎えOK！</div>`},
  pcol:el=>{S.profile[el.dataset.k]=el.dataset.c;save();applyLook();renderMe()},
  camIntro:()=>camIntro(),
+ second:el=>secondSheet(el.dataset.id),sellPrep:el=>sellPrep(el.dataset.id),sellImg:el=>sellImg(el.dataset.id),lendPrep:el=>lendPrep(el.dataset.id),
+ sellCopy:()=>{const t=$('#sellTx');if(!t)return;(navigator.clipboard?.writeText(t.value)||Promise.reject()).then(()=>toast('出品文をコピーしました')).catch(()=>{t.select();document.execCommand('copy');toast('出品文をコピーしました')})},
+ sellMark:el=>{const i=getItem(el.dataset.id);if(!i)return;i.sell=lday();save();closeSheet();renderAll();toast('「出品中」にしました。売れたら教えてください')},
+ sellStop:el=>{const i=getItem(el.dataset.id);if(!i)return;delete i.sell;save();closeSheet();renderAll()},
+ soldIt:el=>{const i=getItem(el.dataset.id);if(!i)return;openSheet(`<h3 class="sh-title">売れました！</h3><label class="fl">売れた金額（円）<input type="number" id="sd-p" inputmode="numeric" value="${resale(i)}"></label><button class="btn accent wide" data-act="soldSave" data-id="${i.id}">記録してクローゼットから外す</button>`)},
+ soldSave:el=>{const i=getItem(el.dataset.id);if(!i)return;S.sold=S.sold||[];S.sold.push({name:i.name,brand:i.brand||'',type:i.type,price:+$('#sd-p').value||0,at:lday()});S.items=S.items.filter(x=>x!==i);for(const k in S.outfit)if(S.outfit[k]===i.id)delete S.outfit[k];PROPS=[];save();burst($('#sheet .btn.accent'));closeSheet();renderAll();toast('おめでとうございます！次の持ち主のもとへ')},
+ lendSave:el=>{const i=getItem(el.dataset.id);if(!i)return;const to=$('#ld-to').value.trim();if(!to)return toast('貸す相手を入れてください');i.lent={to,due:$('#ld-due').value,at:lday()};save();closeSheet();renderAll();toast(`${to}さんに貸し出し中にしました`)},
+ lendBack:el=>{const i=getItem(el.dataset.id);if(!i)return;delete i.lent;save();closeSheet();renderAll();toast('おかえりなさい。クローゼットに戻しました')},
+ keepIt:el=>{const i=getItem(el.dataset.id);if(!i)return;i.keep=lday(new Date(Date.now()+60*864e5));save();closeSheet();renderAll();toast('60日間、候補から外しました')},
  todayWear:()=>{if(!S.today)return;const mk={};['lip','cheek','eye'].forEach(k=>{if(S.outfit[k])mk[k]=S.outfit[k]});S.outfit={...S.today.o,...mk};save();go('dress');toast('今日のコーデを着せました')},
  todayNext:()=>{if(!S.today||!WX)return;S.today.sh=(S.today.sh||0)+1;const r=todayLook(WX,S.today.sh);if(r){S.today.o=r.o;S.today.note=r.note}save();renderToday()},
  locPick:()=>openSheet(`<h3 class="sh-title">天気の地域</h3><div class="row" style="padding:0">${Object.keys(CITY).map(n=>`<button class="btn sm ghost" data-act="locSet" data-n="${n}">${n}</button>`).join('')}</div><button class="btn accent wide" data-act="locGeo">現在地を使う</button><p class="muted" style="margin-top:8px">現在地は約10km単位に丸めて、天気の取得（Open-Meteo）にだけ使います。保存されるのは丸めた位置だけです。</p>`),
