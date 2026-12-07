@@ -467,6 +467,14 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 .care2{margin:4px 0 6px;padding:10px 12px;border-radius:12px;background:linear-gradient(#fbf8f4,#f4eee7);font-size:12px}.care2 p{margin:0 0 2px;line-height:1.6}.care2 b{font-family:'Cormorant Garamond',serif;font-size:16px}.care2 em{font-style:normal;color:#9b4a35;font-weight:600}
 .wl small.late{color:#b0533c;font-weight:600}
 .hang.wash,.hang.clean{opacity:.55}.hang.wash::after,.hang.clean::after{position:absolute;left:50%;top:45%;transform:translateX(-50%);color:#fff;font-size:10px;padding:2px 8px;border-radius:999px;letter-spacing:.1em;white-space:nowrap;background:#7a8a99}.hang.wash::after{content:'洗濯中'}.hang.clean::after{content:'クリーニング中'}
+/* v20 mirror selfie log */
+.td-sf{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;border:1px dashed rgba(23,20,18,.22);background:none;border-radius:10px;padding:7px 0;font-size:11px;color:var(--ink);cursor:pointer}.td-sf .ic{width:15px;height:15px}
+.sf-top{display:flex;gap:12px;align-items:flex-start;margin:6px 0 4px}.sf-top img{width:120px;border-radius:60px 60px 12px 12px;flex:0 0 auto;object-fit:cover}
+.sf-row{margin-top:12px}.sf-h{display:flex;align-items:center;gap:8px}.sf-h i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.sf-h b{font-size:13px}.sf-h small{font-size:11px;color:var(--muted)}
+.sf-c{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.sf-c button{border:0;background:var(--surface);border-radius:28px 28px 10px 10px;padding:8px 4px 5px;box-shadow:0 0 0 1px rgba(23,20,18,.07);cursor:pointer;font-size:10px;min-width:0}
+.sf-c button img,.sf-c button svg{height:52px;width:auto;max-width:100%;display:block;margin:0 auto;object-fit:contain}.sf-c small{display:block;font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.sf-c button.on{box-shadow:0 0 0 2px var(--ink)}.sf-c .none{display:grid;place-items:center;color:var(--muted);border-radius:10px}
+.sf-new{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--accent);font-size:11.5px;text-align:left;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -762,7 +770,7 @@ let PM=null;const MPV='0.10.35';
 async function detectPose(c){if(!PM){const m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/vision_bundle.mjs`),fs=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/wasm`);
   PM=await m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'IMAGE',numPoses:1})}
  const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');x.fillStyle='#eeeeee';x.fillRect(0,0,t.width,t.height);x.drawImage(c,0,0);
- const l=PM.detect(t).landmarks?.[0];if(!l)return null;const P=i=>[l[i].x*c.width,l[i].y*c.height];return{ls:P(11),rs:P(12),lh:P(23),rh:P(24),la:P(27),ra:P(28),le:P(13),re:P(14),lw:P(15),rw:P(16)}}
+ const l=PM.detect(t).landmarks?.[0];if(!l)return null;const P=i=>[l[i].x*c.width,l[i].y*c.height];return{ls:P(11),rs:P(12),lh:P(23),rh:P(24),la:P(27),ra:P(28),le:P(13),re:P(14),lw:P(15),rw:P(16),lk:P(25),rk:P(26)}}
 const estimateLm=(w,h)=>{const c=w/2,u=h*.1;return{est:1,ls:[c-u,h*.19],rs:[c+u,h*.19],lh:[c-u*.6,h*.5],rh:[c+u*.6,h*.5],la:[c-u*.4,h*.95],ra:[c+u*.4,h*.95]}};
 function cropAlpha(c,max){const w=c.width,h=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,w,h),d=im.data;let x0=w,y0=h,x1=0,y1=0;
  for(let p=0,i=3;i<d.length;i+=4,p++){const a=d[i];d[i]=a<90?0:a>190?255:(a-90)*2.55;if(d[i]>40){const X=p%w,Y=(p/w)|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}}
@@ -1075,7 +1083,7 @@ async function renderToday(anim){const el=$('#today');if(!el)return;let wx=null;
  el.innerHTML=`<div class="today"><div class="td-av">${miniAv(T.o)}</div><div class="td-b"><p class="td-d">${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）<button class="td-loc" data-act="locPick">${esc(wx.n)}</button></p><div class="td-sc">${[['office','仕事'],['date','デート'],['holiday','休日']].map(([k,n])=>`<button class="${tScene()===k?'on':''}" data-act="tScene" data-k="${k}">${n}</button>`).join('')}</div>${whoRow(T)}
  <p class="td-w"><svg viewBox="0 0 24 24" class="ic">${WXI[k]}</svg>${WXN[k]}<b>${wx.max}°</b><small>/ ${wx.min}°${wx.rain>=30?` ・ 降水${wx.rain}%`:''}${feelOff()?` ・ ${feelOff()>0?'寒がり':'暑がり'}補正${Math.abs(feelOff())}°`:''}</small></p>
  <h3 class="td-h">今日のコーデ</h3><p class="td-n">${T.note}</p><div class="td-its">${its.slice(0,5).map(i=>`<span data-act="detail" data-id="${i.id}">${itemVis(i)}</span>`).join('')}</div>
- <div class="td-btn"><button class="btn sm" data-act="todayWear">これを着る</button><button class="btn sm ghost" data-act="todayNext">別の案</button></div>${careAlert()}${feelAsk()}</div></div>`;
+ <div class="td-btn"><button class="btn sm" data-act="todayWear">これを着る</button><button class="btn sm ghost" data-act="todayNext">別の案</button></div><button class="td-sf" data-act="selfieStart">${CAM_IC}鏡の自撮りで、今日の服を記録</button>${careAlert()}${feelAsk()}</div></div>`;
  if(anim!==false&&G&&!RM)G.from('#today .today',{y:16,opacity:0,duration:.6,ease:'power3.out',clearProps:'opacity,transform'})}
 let DM=0;
 function renderDiary(){const el=$('#diary');if(!el)return;const D=S.diary||{},now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+DM,1),y=m.getFullYear(),mo=m.getMonth(),pre=`${y}-${String(mo+1).padStart(2,'0')}`;let cells='';
@@ -1083,7 +1091,7 @@ function renderDiary(){const el=$('#diary');if(!el)return;const D=S.diary||{},no
  for(let d=1;d<=new Date(y,mo+1,0).getDate();d++){const k=`${pre}-${String(d).padStart(2,'0')}`,o=D[k],it=o&&getItem(o.tops||o.dress||o.outer||o.bottoms);cells+=`<button class="dy${o?' on':''}${k===lday()?' td':''}"${o?` data-act="diaryDay" data-k="${k}"`:''}><span>${d}</span>${it?itemVis(it):''}</button>`}
  const n=Object.keys(D).filter(k=>k.startsWith(pre)).length;
  el.innerHTML=`<div class="card"><div class="dy-h"><button class="cam-x dark" data-act="diaryMv" data-d="-1" aria-label="前の月">‹</button><h3>${y}年${mo+1}月のコーデ日記</h3><button class="cam-x dark" data-act="diaryMv" data-d="1" aria-label="次の月">›</button></div>
- <p class="muted" style="text-align:center">${n?`${n}日分の記録`:'着せ替えの「今日これを着る」で、その日のコーデが記録されます'}</p><div class="dy-w">${[...'日月火水木金土'].map(w=>`<b>${w}</b>`).join('')}</div><div class="dy-g">${cells}</div></div>`}
+ <p class="muted" style="text-align:center">${n?`${n}日分の記録`:'着せ替えの「今日これを着る」で、その日のコーデが記録されます'}</p><div class="dy-w">${[...'日月火水木金土'].map(w=>`<b>${w}</b>`).join('')}</div><div class="dy-g">${cells}</div><button class="btn sm ghost wide" data-act="selfieStart" style="margin-top:12px">${CAM_IC}鏡の自撮りで記録する</button></div>`}
 
 
 /* ---------- second life: sell, lend or donate the clothes you don't wear ---------- */
@@ -1213,6 +1221,33 @@ function renderCare(){const el=$('#care');if(!el)return;const W=S.items.filter(i
  ${W.length?`<p class="fl">洗濯中（${W.length}）</p><div class="mlist hs" style="padding-left:0">${W.map(i=>pk(i,false)).join('')}</div>`:''}
  ${N.length?`<p class="fl">そろそろ洗いどき（${N.length}）</p><div class="mlist hs" style="padding-left:0">${N.map(i=>pk(i,false)).join('')}</div>`:''}</div>`:''}
 const careAlert=()=>{const C=S.items.filter(i=>i.cs==='clean'&&i.pick&&i.pick<=lday());return C.length?`<p class="td-warn">クリーニングの受け取り日です：${C.map(i=>esc(i.name)).join('、')}</p>`:''};
+
+
+/* ---------- mirror selfie → today's diary: find the worn top / bottom by the colors in the body regions ---------- */
+let MSF=null;
+function selfieStart(){openSheet(`<h3 class="sh-title">鏡の自撮りで記録</h3><p class="muted">鏡に映った全身（またはひざ上）を撮るだけ。体の位置から着ている服の色を読み取って、登録済みの服から見つけ、今日のコーデ日記に記録します。</p>
+ <label class="addc">${CAM_IC}<span><b>自撮りを選ぶ</b><small>写真はこの端末の中で読み取るだけで、保存も送信もしません</small></span><input type="file" accept="image/*" id="sf-photo" hidden></label>
+ <ol class="tips"><li><b>全身かひざ上まで</b>上半身と下半身の両方が入るように</li><li><b>明るい場所で</b>色を正しく読み取るため</li><li><b>スマホで胸元を隠さない</b>顔の横で構えるのがおすすめ</li></ol>`)}
+// the most common color in a box (4-bit buckets, merged with neighbors), so a phone or a shadow doesn't win
+function regionColor(x,r){const [x0,y0,w,h]=r.map(Math.round);if(w<4||h<4)return null;const d=x.getImageData(x0,y0,w,h).data,bk={};
+ for(let i=0;i<d.length;i+=12){const k=(d[i]>>4)+'-'+(d[i+1]>>4)+'-'+(d[i+2]>>4),b=bk[k]||(bk[k]=[0,0,0,0]);b[0]+=d[i];b[1]+=d[i+1];b[2]+=d[i+2];b[3]++}
+ const arr=Object.entries(bk).sort((a,b)=>b[1][3]-a[1][3]);if(!arr.length)return null;const top=arr[0][0].split('-').map(Number),s=[0,0,0,0];
+ for(const [k,b] of arr){const q=k.split('-').map(Number);if(Math.abs(q[0]-top[0])<=1&&Math.abs(q[1]-top[1])<=1&&Math.abs(q[2]-top[2])<=1)for(let j=0;j<4;j++)s[j]+=b[j]}return hex([s[0]/s[3],s[1]/s[3],s[2]/s[3]])}
+async function selfiePhoto(f){openSheet('<h3 class="sh-title">服を探しています</h3><div class="proc">体の位置を読み取っています…</div>');
+ try{const c=toCanvas(await loadImg(f),900),x=c.getContext('2d'),W=c.width,H=c.height;let L=null;try{L=await detectPose(c)}catch(e){console.warn(e)}let up,lo,ok=false;
+  if(L&&L.lh&&L.ls){const sx0=Math.min(L.ls[0],L.rs[0]),sx1=Math.max(L.ls[0],L.rs[0]),sy=(L.ls[1]+L.rs[1])/2,hy=(L.lh[1]+L.rh[1])/2,hx=(L.lh[0]+L.rh[0])/2,tw=sx1-sx0,ky=L.lk?Math.min(H-2,(L.lk[1]+L.rk[1])/2):Math.min(H-2,hy+(hy-sy)*.9);
+   if(tw>10&&hy>sy){ok=true;up=[sx0+tw*.22,sy+(hy-sy)*.18,tw*.56,(hy-sy)*.6];const bw=Math.max(Math.abs(L.lh[0]-L.rh[0]),tw*.6),y1=hy+(ky-hy)*.12;lo=[hx-bw*.35,y1,bw*.7,Math.max(0,ky-y1)]}}
+  if(!ok){up=[W*.36,H*.28,W*.28,H*.18];lo=[W*.38,H*.58,W*.24,H*.18]}
+  const cl=c=>[Math.max(0,c[0]),Math.max(0,c[1]),Math.min(W-Math.max(0,c[0]),c[2]),Math.min(H-Math.max(0,c[1]),c[3])];up=cl(up);lo=cl(lo);
+  MSF={c,up,lo,cu:regionColor(x,up),cl:lo[3]>6?regionColor(x,lo):null,pose:ok};selfieShow()}catch(e){console.warn(e);closeSheet();toast('写真を読み取れませんでした')}}
+const rankBy=(col,cats)=>col?S.items.filter(i=>cats.includes(i.cat)&&!i.virtual&&!i.lent).map(i=>({i,d:cdist(col,i.color)})).sort((a,b)=>a.d-b.d).slice(0,3):[];
+function selfieShow(){const M=MSF,U=rankBy(M.cu,['tops','dress','outer']),Lw=rankBy(M.cl,['bottoms']),dressOn=U[0]&&U[0].i.cat==='dress'&&U[0].d<120;
+ M.selU=U[0]&&U[0].d<170?U[0].i.id:'';M.selL=!dressOn&&Lw[0]&&Lw[0].d<170?Lw[0].i.id:'';M.U=U;M.L=Lw;
+ const t=document.createElement('canvas'),k=Math.min(1,360/M.c.height);t.width=Math.round(M.c.width*k);t.height=Math.round(M.c.height*k);const tx=t.getContext('2d');tx.drawImage(M.c,0,0,t.width,t.height);tx.lineWidth=3;tx.setLineDash([8,5]);tx.strokeStyle='rgba(255,255,255,.95)';
+ [M.up,M.lo].forEach(r=>{if(r[3]>6)tx.strokeRect(r[0]*k,r[1]*k,r[2]*k,r[3]*k)});
+ const row=(lab,col,list,sel,slot)=>`<div class="sf-row"><div class="sf-h"><i style="background:${col||'#ddd'}"></i><b>${lab}</b><small>${col?cname(col)+'系の色':'読み取れませんでした'}</small></div><div class="sf-c">${list.map(r=>`<button class="${r.i.id===sel?'on':''}" data-act="sfSel" data-s="${slot}" data-id="${r.i.id}">${itemVis(r.i)}<small>${esc(r.i.name)}</small></button>`).join('')}<button class="none ${sel?'':'on'}" data-act="sfSel" data-s="${slot}" data-id="">なし</button></div>${col&&(!list.length||list[0].d>140)?`<button class="sf-new" data-act="sfNew" data-s="${slot}">登録していない服かも → この写真から切り抜いて登録</button>`:''}</div>`;
+ openSheet(`<h3 class="sh-title">今日の服、これですか？</h3><div class="sf-top"><img src="${t.toDataURL('image/jpeg',.82)}" alt=""><p class="muted">${M.pose?'体の位置から上半身と下半身の色を読み取り、近い色の服を選びました。':'体の位置が読み取れなかったので、写真の中央あたりの色で探しました。'}違うときはタップで選び直してください。</p></div>
+ ${row('上半身',M.cu,U,M.selU,'U')}${row('下半身',M.cl,Lw,M.selL,'L')}<button class="btn accent wide" data-act="sfSave">今日のコーデとして記録</button>`)}
 
 /* ---------- SVG drawing ---------- */
 const L=x=>(100-x).toFixed(1),R=x=>(100+x).toFixed(1);
@@ -1568,6 +1603,12 @@ const ACT={
  check:()=>{const t=$('#c-type').value,c=$('#c-color').value,sim=similar(t,c);$('#checkRes').innerHTML=sim.length?`<div class="warn"><b>ちょっと待って！似た服を${sim.length}点持っています</b><div class="mlist hs" style="padding-left:0">${sim.map(i=>pk(i,false)).join('')}</div></div>`:`<div class="ok"><b>似た服は持っていません。</b><br>新しい仲間としてお迎えOK！</div>`},
  pcol:el=>{S.profile[el.dataset.k]=el.dataset.c;save();applyLook();renderMe()},
  camIntro:()=>camIntro(),
+ selfieStart:()=>selfieStart(),
+ sfSel:el=>{if(!MSF)return;MSF['sel'+el.dataset.s]=el.dataset.id;el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
+ sfSave:el=>{if(!MSF)return;const o={},u=MSF.selU&&getItem(MSF.selU),l=MSF.selL&&getItem(MSF.selL);if(u)o[u.cat==='dress'?'dress':u.cat==='outer'?'outer':'tops']=u.id;if(l&&!o.dress)o.bottoms=l.id;
+  if(!u&&!l)return toast('服を1つ以上選んでください');['lip','cheek','eye','shoes','bag','acc'].forEach(k=>{if(S.outfit[k])o[k]=S.outfit[k]});S.outfit=o;MSF=null;closeSheet();ACT.wearToday(el);renderAll()},
+ sfNew:el=>{if(!MSF)return;const r=el.dataset.s==='U'?MSF.up:MSF.lo,W=MSF.c.width,H=MSF.c.height,m=[r[2]*.8,r[3]*.5],x0=Math.max(0,r[0]-m[0]),y0=Math.max(0,r[1]-m[1]),w=Math.min(W-x0,r[2]+m[0]*2),h=Math.min(H-y0,r[3]+m[1]*2),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  cv.getContext('2d').drawImage(MSF.c,x0,y0,w,h,0,0,w,h);cv.toBlob(b=>{if(b)bulk([new File([b],'selfie-crop.jpg',{type:'image/jpeg'})])},'image/jpeg',.92)},
  meetPick:()=>{MS=[...meetToday()];meetSheet()},
  meetTog:el=>{const n=el.dataset.n;MS=MS.includes(n)?MS.filter(x=>x!==n):[...MS,n];el.classList.toggle('on');const h=$('#ppHist');if(h)h.innerHTML=histH(MS)},
  meetAdd:el=>{const v=($('#pp-new').value||'').trim().slice(0,12);if(!v)return;S.people=[...new Set([...(S.people||[]),v])];if(!MS.includes(v))MS.push(v);save();meetSheet(el.dataset.m)},
@@ -1648,7 +1689,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
 document.addEventListener('input',e=>{const t=e.target;if(t.closest('#sheet'))readForm();
  if(t.dataset.p){S.profile[t.dataset.p]=t.type==='checkbox'?t.checked:(+t.value||S.profile[t.dataset.p]);save();meAv()}
  if(t.id==='c-color')$('#cColTxt').textContent=cname(t.value)});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id==='buy-photo'&&t.files[0]){const f=t.files[0];t.value='';buyPhoto(f);return}if(BJ&&['bj-type','bj-price','bj-color'].includes(t.id)){BJ[t.id.slice(3)==='type'?'type':t.id.slice(3)==='price'?'price':'color']=t.value;buyShow();return}if(t.id==='pc-photo'&&t.files[0]){const f=t.files[0];t.value='';pcPhoto(f);return}if(t.id==='cos-life'){const c=getItem(t.dataset.id);if(c){c.life=+t.value;save();renderAll();openDetail(c.id)}return}if(t.id==='bulk-photo'&&t.files.length){bulk([...t.files].slice(0,30));return}
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='sf-photo'&&t.files[0]){const f=t.files[0];t.value='';selfiePhoto(f);return}if(t.id==='buy-photo'&&t.files[0]){const f=t.files[0];t.value='';buyPhoto(f);return}if(BJ&&['bj-type','bj-price','bj-color'].includes(t.id)){BJ[t.id.slice(3)==='type'?'type':t.id.slice(3)==='price'?'price':'color']=t.value;buyShow();return}if(t.id==='pc-photo'&&t.files[0]){const f=t.files[0];t.value='';pcPhoto(f);return}if(t.id==='cos-life'){const c=getItem(t.dataset.id);if(c){c.life=+t.value;save();renderAll();openDetail(c.id)}return}if(t.id==='bulk-photo'&&t.files.length){bulk([...t.files].slice(0,30));return}
  if(t.id==='f-tag'&&t.files[0]&&FM){const d=await imgData(t.files[0]);FM.tagPhoto=d.url;$('#phTag').innerHTML=`<img src="${d.url}"><input type="file" accept="image/*" id="f-tag" hidden>`}
  if(t.id==='f-photo'&&t.files[0]&&FM){const f=t.files[0],fm=FM,inp='<input type="file" accept="image/*" id="f-photo" hidden>';fm._busy=true;
   $('#phMain').innerHTML=`<img src="${URL.createObjectURL(f)}" style="opacity:.45">${inp}`;$('#procMsg').innerHTML='<div class="proc">背景を切り抜いています…</div>';
