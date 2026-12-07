@@ -431,6 +431,16 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 .hang.lent,.hang.sell{opacity:.6}.hang.lent::after,.hang.sell::after{position:absolute;left:50%;top:45%;transform:translateX(-50%);color:#fff;font-size:10px;padding:2px 8px;border-radius:999px;letter-spacing:.1em;white-space:nowrap}
 .hang.lent::after{content:'貸出中';background:#5c6a84}.hang.sell::after{content:'出品中';background:var(--accent)}
 .wl small{display:block;width:100%;font-size:10.5px;color:var(--muted);margin-top:-4px;padding-left:26px}
+/* v17 scenes */
+#sceneChips.scns{display:flex;gap:10px;overflow-x:auto;padding:6px 20px 12px;scrollbar-width:none;box-shadow:none;margin:0}#sceneChips.scns::-webkit-scrollbar{display:none}
+.scn{flex:0 0 106px;border:0;background:var(--surface);border-radius:53px 53px 16px 16px;padding:18px 8px 12px;text-align:center;box-shadow:0 0 0 1px rgba(23,20,18,.07);cursor:pointer;color:var(--ink);transition:background .35s var(--ease),color .35s,transform .2s}
+.scn .ic{width:26px;height:26px;margin:0 auto 7px;display:block;stroke-width:1.3}.scn b{display:block;font-size:11.5px;font-weight:600;white-space:nowrap;letter-spacing:0}.scn small{display:block;font-size:9.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.scn.on{background:var(--ink);color:#fff}.scn.on small{color:rgba(255,255,255,.7)}.scn:active{transform:scale(.96)}
+.tip{margin:2px 14px 12px;padding:14px 16px;border-radius:18px;background:linear-gradient(#fbf7f2,#f3ece3)}.tip .jt{font-size:14px;margin:0 0 6px}.tip ul{margin:0;padding-left:18px;font-size:12px;line-height:1.85}
+.tip .ng{font-size:11.5px;color:var(--muted);margin:8px 0 0}.tip .ng b{display:inline-block;background:#c0563f;color:#fff;border-radius:4px;font-size:9.5px;padding:0 5px;margin-right:6px;letter-spacing:.06em}
+.prop-h{justify-content:flex-start;align-items:center;gap:12px}.prop-h .pn{font-family:'Cormorant Garamond',serif;font-size:40px;line-height:1;font-weight:500;color:var(--ink)}.ph-t small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.12em}.ph-t b{font-family:'Shippori Mincho',serif;font-size:17px;font-weight:500;color:var(--ink)}
+.tpo{font-size:11.5px;color:#9b4a35;background:#fbefe9;border-radius:10px;padding:8px 10px;margin:8px 0 0;line-height:1.6}
+.td-sc{display:flex;gap:4px;margin:5px 0 2px}.td-sc button{border:1px solid var(--line);background:none;border-radius:999px;padding:2px 10px;font-size:10.5px;color:var(--muted);cursor:pointer}.td-sc button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 </style>
 </head>
 <body>
@@ -491,6 +501,7 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
       <p class="lead">手持ちの服から、シーンとパーソナルカラーに合わせて提案。「あと1着」も見つかります。</p>
       <div class="chips" id="sceneChips"></div>
       <div id="pcBanner"></div>
+      <div id="sceneTip"></div>
       <div class="row"><button class="btn ghost" data-act="suggest"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg>別のコーデを提案する</button></div>
       <div id="props"></div>
       <p class="muted" style="padding:0 18px">※購入ボタンは外部ショップの検索結果に移動します</p>
@@ -1016,21 +1027,22 @@ const wxKind=c=>c===0?'sun':c<=2?'part':c<=3||c===45||c===48?'cloud':c>=71&&c<=7
 const WXI={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',part:'<circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 8 19z"/>',
  cloud:'<path d="M7 18h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 18z"/>',rain:'<path d="M7 14h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',snow:'<path d="M7 14h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 14zM8 18h.01M12 20h.01M16 18h.01"/>'};
 // one outfit a day: warm enough for the temperature, not worn in the last days, colors that go together; seeded by date so it stays put
+const tScene=()=>S.tsc&&S.tsc.d===lday()?S.tsc.k:([0,6].includes(new Date().getDay())?'holiday':'office');
 function todayLook(wx,sh=0){const t=(wx.max+wx.min)/2,seed=[...lday()].reduce((a,c)=>a*31+c.charCodeAt(0),7)%9973+sh*101,rnd=k=>((Math.sin(seed+k*13.7)*1e4)%1+1)%1,pc=S.profile.pc;
  const own=S.items.filter(i=>!i.box&&!i.virtual&&!i.lent),warm=t<12?['knit','shirt']:t<18?['knit','shirt','blouse']:t<24?['blouse','shirt','tee','knit']:['tee','blouse'],
-  fresh=i=>i.last&&(Date.now()-new Date(i.last))/864e5<3?-.6:0,sc=(i,k)=>pcScore(i.color,pc)+fresh(i)+rnd(k)*.8;
+  fresh=i=>i.last&&(Date.now()-new Date(i.last))/864e5<3?-.6:0,SC=SCENES[tScene()],sc=(i,k)=>pcScore(i.color,pc)+fresh(i)+rnd(k)*.8+(SC.w[i.type]||0)*.35-((SC.no||[]).includes(i.type)?3:0);
  let T=own.filter(i=>i.cat==='tops'&&warm.includes(i.type));if(!T.length)T=own.filter(i=>i.cat==='tops');
  const B=own.filter(i=>i.cat==='bottoms'),D=own.filter(i=>i.cat==='dress'&&t>=15),c=[];
  T.forEach((x,a)=>B.forEach((y,b)=>c.push({tops:x,bottoms:y,v:sc(x,a)+sc(y,b+20)+harm(x,y)})));D.forEach((x,a)=>c.push({dress:x,v:sc(x,a+40)*2}));
  const best=c.sort((a,b)=>b.v-a.v)[0];if(!best)return null;const o={};if(best.dress)o.dress=best.dress.id;else{o.tops=best.tops.id;o.bottoms=best.bottoms.id}
- const base=best.tops||best.dress,pick=(cat,f=()=>true)=>own.filter(i=>i.cat===cat&&f(i)).map((i,k)=>({i,v:harm(base,i)+pcScore(i.color,pc)+rnd(k+60)*.5})).sort((a,b)=>b.v-a.v)[0]?.i;
+ const base=best.tops||best.dress,pick=(cat,f=()=>true)=>own.filter(i=>i.cat===cat&&f(i)).map((i,k)=>({i,v:harm(base,i)+pcScore(i.color,pc)+rnd(k+60)*.5-((SC.no||[]).includes(i.type)?3:0)})).sort((a,b)=>b.v-a.v)[0]?.i;
  if(t<18){const ou=pick('outer',i=>t>=12||i.type==='coat')||pick('outer');if(ou)o.outer=ou.id}
- const shz=(wx.rain>=50&&pick('shoes',i=>i.type==='sneaker'))||pick('shoes');if(shz)o.shoes=shz.id;const bg=pick('bag');if(bg)o.bag=bg.id;
+ const shz=(wx.rain>=50&&!(SC.no||[]).includes('sneaker')&&pick('shoes',i=>i.type==='sneaker'))||pick('shoes');if(shz)o.shoes=shz.id;const bg=pick('bag');if(bg)o.bag=bg.id;
  return{o,note:wx.rain>=50?'雨の予報。濡れても平気な靴と、折りたたみ傘を。':t<12?'冷えこむ日。アウターと首元のあたたかさを。':t<18?'朝晩は肌寒い日。羽織りがあると安心。':t<24?'過ごしやすい日。軽やかな素材で。':'暑い日。風通しのいい服で涼しく。'}}
 async function renderToday(anim){const el=$('#today');if(!el)return;let wx=null;try{wx=await getWx()}catch(e){console.warn(e)}if(!wx){el.innerHTML='';return}
- if(!S.today||S.today.date!==lday()||S.today.key!==wx.key){const r=todayLook(wx);S.today=r?{date:lday(),key:wx.key,o:r.o,note:r.note,sh:0}:null;save()}
+ if(!S.today||S.today.date!==lday()||S.today.key!==wx.key||S.today.sc!==tScene()){const r=todayLook(wx);S.today=r?{date:lday(),key:wx.key,sc:tScene(),o:r.o,note:r.note,sh:0}:null;save()}
  const T=S.today;if(!T){el.innerHTML='';return}const its=Object.values(T.o).map(getItem).filter(Boolean),d=new Date(),k=wxKind(wx.code);
- el.innerHTML=`<div class="today"><div class="td-av">${miniAv(T.o)}</div><div class="td-b"><p class="td-d">${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）<button class="td-loc" data-act="locPick">${esc(wx.n)}</button></p>
+ el.innerHTML=`<div class="today"><div class="td-av">${miniAv(T.o)}</div><div class="td-b"><p class="td-d">${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）<button class="td-loc" data-act="locPick">${esc(wx.n)}</button></p><div class="td-sc">${[['office','仕事'],['date','デート'],['holiday','休日']].map(([k,n])=>`<button class="${tScene()===k?'on':''}" data-act="tScene" data-k="${k}">${n}</button>`).join('')}</div>
  <p class="td-w"><svg viewBox="0 0 24 24" class="ic">${WXI[k]}</svg>${WXN[k]}<b>${wx.max}°</b><small>/ ${wx.min}°${wx.rain>=30?` ・ 降水${wx.rain}%`:''}</small></p>
  <h3 class="td-h">今日のコーデ</h3><p class="td-n">${T.note}</p><div class="td-its">${its.slice(0,5).map(i=>`<span data-act="detail" data-id="${i.id}">${itemVis(i)}</span>`).join('')}</div>
  <div class="td-btn"><button class="btn sm" data-act="todayWear">これを着る</button><button class="btn sm ghost" data-act="todayNext">別の案</button></div></div></div>`;
@@ -1304,15 +1316,28 @@ const PC={spring:{n:'イエベ春',d:'明るく澄んだ暖かい色が得意。
  autumn:{n:'イエベ秋',d:'深みのあるアースカラーが得意。キャメルやテラコッタで大人っぽく。',c:[['キャメル','#b8875a'],['テラコッタ','#c06a4b'],['カーキ','#8a8455'],['マスタード','#c9a13b'],['ボルドーブラウン','#7a3b33'],['オリーブ','#6f7546'],['ベージュ','#d9c3a3'],['ダークブラウン','#5a3d2b']]},
  winter:{n:'ブルベ冬',d:'コントラストの強い鮮やかな色が得意。黒×白やロイヤルブルーが映える。',c:[['ブラック','#222226'],['ピュアホワイト','#ffffff'],['ロイヤルブルー','#2f4fb0'],['ワインレッド','#8a1f3d'],['エメラルド','#1f8a6b'],['マゼンタ','#c2307a'],['チャコール','#4a4a52'],['アイシーピンク','#f2d6e4']]}};
 const NEU=[['アイボリー','#f3ece0'],['ベージュ','#d9c3a3'],['ネイビー','#2e3b5c'],['ブラック','#26262b'],['グレージュ','#b5aba0'],['くすみピンク','#d8a7a7']];
-const SCENES={date:{n:'デート',w:{blouse:3,knit:2,dress:3,flare:3,skirt:2,shirt:1,wide:1},tone:'light',want:['flare','blouse','dress','shoulder','pumps','earring'],mood:'やわらかく女性らしい'},
- office:{n:'オフィス',w:{shirt:3,blouse:2,knit:2,pants:3,skirt:2,wide:2,flare:1,dress:1,tee:-1},tone:'neutral',want:['jacket','shirt','pants','tote','pumps'],mood:'きちんと感のある'},
- cafe:{n:'カフェ',w:{knit:3,tee:2,blouse:2,wide:3,flare:2,pants:2,dress:2},tone:'light',want:['knit','wide','tote','sneaker'],mood:'ゆるっと抜け感のある'},
- dinner:{n:'ディナー',w:{dress:3,blouse:3,skirt:3,knit:1,pants:1,shirt:1,tee:-2},tone:'dark',want:['dress','skirt','pumps','necklace','earring'],mood:'大人っぽく上品な'},
- holiday:{n:'休日おでかけ',w:{tee:3,knit:2,shirt:2,pants:2,wide:2,flare:1,dress:1},tone:'',want:['tee','pants','sneaker','tote'],mood:'アクティブで楽ちんな'},
- travel:{n:'旅行',w:{tee:2,shirt:2,knit:2,wide:3,pants:2,dress:2},tone:'',want:['wide','shirt','sneaker','shoulder'],mood:'写真映えして動きやすい'}};
+const SCENES={
+ office:{n:'オフィスカジュアル',ic:'<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/>',w:{shirt:3,blouse:3,knit:2,pants:3,skirt:2,wide:2,flare:1,dress:1,jacket:2,tee:-1},no:['sneaker'],tone:'neutral',want:['jacket','shirt','pants','tote','pumps'],mood:'きちんと感のある',
+  heads:['好感度きれいめ','知的なワントーン','こなれジャケット'],tip:['シャツやブラウスなど、襟や形のきれいなトップスが基本','ボトムはセンタープレスのパンツか、ひざ下丈のスカート','ネイビー・グレー・ベージュなど落ち着いた色を軸に'],ng:'Tシャツ1枚・スニーカー・露出の多い服'},
+ formal:{n:'きれいめ・商談',ic:'<path d="M12 7l2.6 3.2L12 21l-2.6-10.8zM8.5 3.5L12 7l3.5-3.5"/>',w:{shirt:3,blouse:2,jacket:3,pants:3,skirt:3,dress:1,knit:0,tee:-3,flare:-1},no:['sneaker','tee','tote'],tone:'neutral',want:['jacket','shirt','skirt','pumps','shoulder'],mood:'信頼感のある',
+  heads:['信頼感ジャケット','凛としたモノトーン','上品なセットアップ風'],tip:['ジャケットを羽織ると一気にきちんと見える','黒・ネイビー・グレーなど、色数は3色まで','足元はシンプルなパンプス、アクセは小ぶりに'],ng:'カジュアルな素材・派手な柄・スニーカー'},
+ date:{n:'デート',ic:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',w:{blouse:3,knit:2,dress:3,flare:3,skirt:2,shirt:1,wide:1},tone:'light',want:['flare','blouse','dress','shoulder','pumps','earring'],mood:'やわらかく女性らしい',
+  heads:['好感度フェミニン','やわらかワントーン','甘すぎない大人デート'],tip:['ふんわりしたスカートやブラウスで、やわらかい印象に','顔まわりに明るい色を持ってくると表情が華やぐ','小さめのバッグとアクセで軽やかに'],ng:'全身真っ黒・だぼっとしすぎたシルエット'},
+ girls:{n:'女子会・ランチ',ic:'<path d="M6.5 9h11l-1.2 10.5H7.7zM9 9V7a3 3 0 0 1 6 0v2"/>',w:{blouse:3,knit:2,dress:3,flare:2,wide:2,skirt:2,tee:1},tone:'light',want:['blouse','flare','shoulder','earring'],mood:'トレンド感のある',
+  heads:['褒められカラー','旬のゆるシルエット','写真映えワンピース'],tip:['トレンドの色やシルエットを1点だけ取り入れる','写真に写る上半身は明るい色で','アクセサリーで遊び心をプラス'],ng:'くたっとした部屋着っぽい服'},
+ dinner:{n:'ディナー',ic:'<path d="M8 3h8l-.8 6a3.2 3.2 0 0 1-6.4 0zM12 12.2V20M8.5 20h7"/>',w:{dress:3,blouse:3,skirt:3,knit:1,pants:1,shirt:1,tee:-2},no:['sneaker'],tone:'dark',want:['dress','skirt','pumps','necklace','earring'],mood:'大人っぽく上品な',
+  heads:['大人の夜コーデ','品よくワンピース','艶っぽモノトーン'],tip:['光沢のある素材やアクセで、夜の照明に映える華やかさを','濃いめのワントーンが大人っぽい','ヒールのある靴で背すじをきれいに'],ng:'スニーカー・カジュアルすぎるTシャツ'},
+ wedding:{n:'結婚式お呼ばれ',ic:'<circle cx="9" cy="14" r="4.5"/><circle cx="15" cy="14" r="4.5"/><path d="M10 6.5l2-2 2 2"/>',w:{dress:4,blouse:2,skirt:2,flare:2,jacket:1,pants:-1,wide:-1,tee:-4,knit:-2,shirt:-1},no:['sneaker','tee','tote','knit'],noWhite:1,tone:'',want:['dress','pumps','shoulder','necklace','earring'],mood:'華やかで品のある',
+  heads:['華やかお呼ばれ','上品ワンピース','きれい色ドレス'],tip:['白は花嫁の色なので避けるのがマナー','肩を出す服はジャケットやストールを羽織る','小さめのバッグと、つま先の隠れるパンプスで'],ng:'白い服・カジュアルな服・スニーカー・大きなバッグ'},
+ cafe:{n:'カフェ',ic:'<path d="M5 9h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',w:{knit:3,tee:2,blouse:2,wide:3,flare:2,pants:2,dress:2},tone:'light',want:['knit','wide','tote','sneaker'],mood:'ゆるっと抜け感のある',
+  heads:['ゆる甘ニット','抜け感ワイド','ほっこりワントーン'],tip:['ニットやワイドパンツで、リラックス感を','ベージュやアイボリーなどやさしい色が似合う','足元はスニーカーやフラットで楽ちんに'],ng:'かっちりしすぎたスーツスタイル'},
+ holiday:{n:'休日おでかけ',ic:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',w:{tee:3,knit:2,shirt:2,pants:2,wide:2,flare:1,dress:1},tone:'',want:['tee','pants','sneaker','tote'],mood:'アクティブで楽ちんな',
+  heads:['こなれカジュアル','デニムで軽やかに','きれいめスニーカー'],tip:['Tシャツやデニムに、小物できれいめを足す','動きやすい靴で、一日歩いても疲れない','明るい色を1点入れると、休日らしい軽さに'],ng:'歩きにくい靴・汚れが気になる白の多用'},
+ travel:{n:'旅行',ic:'<rect x="5" y="7" width="14" height="12" rx="2"/><path d="M9 7V5h6v2M9 11v4M15 11v4"/>',w:{tee:2,shirt:2,knit:2,wide:3,pants:2,dress:2},tone:'',want:['wide','shirt','sneaker','shoulder'],mood:'写真映えして動きやすい',
+  heads:['写真映えトラベル','着回しワイド','身軽なワンピース'],tip:['しわになりにくい素材と、着回しやすい色で荷物を少なく','写真に映える差し色を1つ','両手が空くショルダーバッグと歩きやすい靴'],ng:'しわになりやすい素材・新品の靴'}};
 let scene='date',PROPS=[],QA=[];
 const pcScore=(c,pc)=>{if(!PC[pc])return .5;const d=Math.min(...PC[pc].c.map(x=>cdist(c,x[1])));return Math.max(1-d/300,hsl(c).s<.15?.55:0)};
-function scoreIt(it,sc,pc){const {l,s}=hsl(it.color);let v=(sc.w[it.type]||0)*.6+pcScore(it.color,pc)*2;if(sc.tone==='light'&&l>.62)v+=.4;if(sc.tone==='dark'&&l<.42)v+=.4;if(sc.tone==='neutral'&&s<.2)v+=.4;return v}
+function scoreIt(it,sc,pc){const {l,s}=hsl(it.color);let v=(sc.w[it.type]||0)*.6+pcScore(it.color,pc)*2;if(sc.tone==='light'&&l>.62)v+=.4;if(sc.tone==='dark'&&l<.42)v+=.4;if(sc.tone==='neutral'&&s<.2)v+=.4;if(sc.no&&sc.no.includes(it.type))v-=3;if(sc.noWhite&&l>.88&&s<.25)v-=3;return v}
 function harm(a,b){const A=hsl(a.color),B=hsl(b.color);let v=Math.abs(A.l-B.l)>.22?.5:0;if(A.s>=.18&&B.s>=.18){const dh=Math.min(Math.abs(A.h-B.h),360-Math.abs(A.h-B.h));v+=dh<35?.3:dh>100?-.4:0}return v}
 const shopBtns=v=>{const q=encodeURIComponent(`${v.cn||cname(v.color)} ${TYPES[v.type].n} レディース`);return`<a class="btn sm ghost" href="https://search.rakuten.co.jp/search/mall/${q}/" target="_blank" rel="noopener sponsored">楽天で探す</a><a class="btn sm ghost" href="https://www.amazon.co.jp/s?k=${q}" target="_blank" rel="noopener sponsored">Amazonで探す</a>`};
 function suggest(){
@@ -1331,15 +1356,16 @@ function suggest(){
   return{o,o2,v,why}});
  save();renderProps()}
 const miniAv=o=>{const {outer,...r}=o;return`<svg viewBox="${avBox(S.profile,true)}">${avatar(r,S.profile)}</svg>`};
+function tpoWarn(o,sc){const bad=Object.values(o).map(getItem).filter(i=>i&&i.cat!=='cosme'&&((sc.no||[]).includes(i.type)||(sc.noWhite&&hsl(i.color).l>.88&&hsl(i.color).s<.25)));return bad.length?`<p class="tpo">${sc.n}では「${bad.map(i=>esc(i.name)).join('」「')}」は避けたいアイテム。手持ちに代わりがなければ、買い足し候補にどうぞ。</p>`:''}
 function renderProps(){const sc=SCENES[scene],pc=PC[S.profile.pc];
- $('#props').innerHTML=PROPS.length?PROPS.map((p,i)=>`<article class="prop"><div class="prop-h"><span class="jt">コーデ ${i+1}</span><b>${sc.n} ・ ${SEASONS[curSeason()]}</b></div>
+ $('#props').innerHTML=PROPS.length?PROPS.map((p,i)=>`<article class="prop"><div class="prop-h"><span class="pn">0${i+1}</span><div class="ph-t"><small>${sc.n} ・ ${SEASONS[curSeason()]}</small><b>${(sc.heads||[])[i]||sc.mood+sc.n}</b></div></div>
  <div class="ba"><figure>${miniAv(p.o)}<figcaption>手持ちだけで</figcaption></figure>${p.v?`<span class="plus">+1</span><figure>${miniAv(p.o2)}<figcaption>1着買い足すと</figcaption></figure>`:''}</div>
- <div class="its">${Object.values(p.o).map(getItem).filter(x=>x&&x.cat!=='cosme').map(x=>`<span class="th" data-act="detail" data-id="${x.id}">${itemVis(x)}<small>${esc(x.name)}</small></span>`).join('')}</div><p class="why">${p.why}</p>${mkHTML(p.mk||(p.mk=mkFor(p.o)))}
+ <div class="its">${Object.values(p.o).map(getItem).filter(x=>x&&x.cat!=='cosme').map(x=>`<span class="th" data-act="detail" data-id="${x.id}">${itemVis(x)}<small>${esc(x.name)}</small></span>`).join('')}</div><p class="why">${p.why}</p>${tpoWarn(p.o,sc)}${mkHTML(p.mk||(p.mk=mkFor(p.o)))}
  ${p.v?`<div class="buy"><div data-act="detail" data-id="${p.v.id}" style="cursor:pointer">${itemSVG(p.v)}</div><div style="flex:1;min-width:0"><b>＋ ${esc(p.v.name)}</b><small>${pc?pc.n+'の得意色':'着回しやすい色'}「${p.v.cn}」で、もっと${sc.mood}雰囲気に</small><div class="row">${shopBtns(p.v)}</div></div></div>`:''}
  <div class="row" style="padding:8px 0 0"><button class="btn sm ghost" data-act="useProp" data-i="${i}" data-w="0">このコーデを着る</button>${p.v?`<button class="btn sm" data-act="useProp" data-i="${i}" data-w="1">+1で試着する</button>`:''}</div></article>`).join('')
  :'<div class="card"><h3>服がまだ足りないみたい</h3><p class="muted">今の季節に着られるトップスとボトムス（またはワンピース）を登録すると提案できます。</p></div>';
  if(G&&cur==='style')G.from('#props .prop',{y:30,opacity:0,stagger:.12,duration:.6,ease:'power3.out',clearProps:'all'})}
-function renderStyle(){const pc=PC[S.profile.pc];$('#sceneChips').innerHTML=Object.entries(SCENES).map(([k,s])=>chip('scene',k,s.n,scene===k)).join('');
+function renderStyle(){const pc=PC[S.profile.pc];const sch=$('#sceneChips');sch.className='scns';sch.innerHTML=Object.entries(SCENES).map(([k,s])=>`<button class="scn ${scene===k?'on':''}" data-act="scene" data-k="${k}"><svg viewBox="0 0 24 24" class="ic">${s.ic}</svg><b>${s.n}</b><small>${s.mood}</small></button>`).join('');const sc0=SCENES[scene];$('#sceneTip').innerHTML=`<div class="tip"><p class="jt">${sc0.n}のポイント</p><ul>${sc0.tip.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ng"><b>NG</b>${sc0.ng}</p></div>`;
  $('#pcBanner').innerHTML=`<div class="pcb">${pc?`<span>あなたは<b>${pc.n}</b></span><div class="dots">${pc.c.slice(0,6).map(x=>`<i style="background:${x[1]}"></i>`).join('')}</div>`:'<span>パーソナルカラー未設定</span>'}<button class="btn sm ${pc?'ghost':'accent'}" data-act="diag">${pc?'変更':'診断する'}</button></div>`;
  PROPS.length?renderProps():suggest()}
 const QS=[['手首の血管の色は？',[['青・紫っぽい','b'],['緑っぽい','y']]],['しっくりくるアクセサリーは？',[['シルバー','b'],['ゴールド','y']]],['似合うとよく言われる色は？',[['明るくやわらかい色','l'],['深みのある濃い色','d']]]];
@@ -1417,7 +1443,7 @@ const ACT={
  sSea:el=>{sSea=el.dataset.k;renderSeason();drop('#sRail .hang')},
  check:()=>{const t=$('#c-type').value,c=$('#c-color').value,sim=similar(t,c);$('#checkRes').innerHTML=sim.length?`<div class="warn"><b>ちょっと待って！似た服を${sim.length}点持っています</b><div class="mlist hs" style="padding-left:0">${sim.map(i=>pk(i,false)).join('')}</div></div>`:`<div class="ok"><b>似た服は持っていません。</b><br>新しい仲間としてお迎えOK！</div>`},
  pcol:el=>{S.profile[el.dataset.k]=el.dataset.c;save();applyLook();renderMe()},
- camIntro:()=>camIntro(),
+ camIntro:()=>camIntro(),tScene:el=>{S.tsc={k:el.dataset.k,d:lday()};S.today=null;save();renderToday(false)},
  second:el=>secondSheet(el.dataset.id),sellPrep:el=>sellPrep(el.dataset.id),sellImg:el=>sellImg(el.dataset.id),lendPrep:el=>lendPrep(el.dataset.id),
  sellCopy:()=>{const t=$('#sellTx');if(!t)return;(navigator.clipboard?.writeText(t.value)||Promise.reject()).then(()=>toast('出品文をコピーしました')).catch(()=>{t.select();document.execCommand('copy');toast('出品文をコピーしました')})},
  sellMark:el=>{const i=getItem(el.dataset.id);if(!i)return;i.sell=lday();save();closeSheet();renderAll();toast('「出品中」にしました。売れたら教えてください')},
@@ -1469,7 +1495,7 @@ const ACT={
   else{o={...f,id:f.id||uid(),cat:TYPES[f.type].c,name:f.name||cname(f.color)+'の'+TYPES[f.type].n,wear:f.wear||0,last:f.last||null};delete o._c;delete o._new;if(!o.seasons.length)o.seasons=[...SO];const i=S.items.findIndex(x=>x.id===o.id);i<0?S.items.push(o):S.items[i]=o}
   save();closeSheet();fCat='all';fSea='all';renderAll();toast(isNew?'クローゼットにしまいました':'更新しました');
   if(cur==='closet'){const el=$(`#rail [data-id="${o.id}"], #shelf [data-id="${o.id}"], #vanity [data-id="${o.id}"]`);if(el){el.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});if(G)G.from(el,{y:-60,opacity:0,duration:.9,delay:.3,ease:'bounce.out',clearProps:'opacity,transform'})}}},
- scene:el=>{scene=el.dataset.k;PROPS=[];renderStyle()},
+ scene:el=>{scene=el.dataset.k;PROPS=[];renderStyle();$('#sceneChips .scn.on')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},
  suggest:()=>suggest(),
  useProp:el=>{const p=PROPS[+el.dataset.i];S.outfit={...(el.dataset.w==='1'?p.o2:p.o)};const m=p.mk||mkFor(p.o);['lip','cheek','eye'].forEach(k=>{if(m[k]&&m[k].own)S.outfit[k]=m[k].own.id});save();go('dress')},
  diag:()=>pcStart(),diagQ:()=>diag(0),pcPick:el=>{const st=+el.dataset.s;PCD.ans[st]=+el.dataset.v;st<2?pcDrape(st+1):pcDecide()},
