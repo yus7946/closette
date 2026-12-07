@@ -441,6 +441,20 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
 .prop-h{justify-content:flex-start;align-items:center;gap:12px}.prop-h .pn{font-family:'Cormorant Garamond',serif;font-size:40px;line-height:1;font-weight:500;color:var(--ink)}.ph-t small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.12em}.ph-t b{font-family:'Shippori Mincho',serif;font-size:17px;font-weight:500;color:var(--ink)}
 .tpo{font-size:11.5px;color:#9b4a35;background:#fbefe9;border-radius:10px;padding:8px 10px;margin:8px 0 0;line-height:1.6}
 .td-sc{display:flex;gap:4px;margin:5px 0 2px}.td-sc button{border:1px solid var(--line);background:none;border-radius:999px;padding:2px 10px;font-size:10.5px;color:var(--muted);cursor:pointer}.td-sc button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* v18 tools: buy check + trip packing */
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 6px}.tools button{border:0;background:var(--surface);border-radius:18px;padding:14px 12px;text-align:left;box-shadow:0 0 0 1px rgba(23,20,18,.06),0 10px 24px -18px rgba(23,20,18,.25);cursor:pointer;color:var(--ink);transition:transform .2s var(--ease)}
+.tools button:active{transform:scale(.97)}.tools .ic{width:24px;height:24px;stroke-width:1.3;margin-bottom:6px;display:block}.tools b{display:block;font-family:'Shippori Mincho',serif;font-size:15px;font-weight:500}.tools small{display:block;font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+.bj-top{display:flex;align-items:center;gap:16px;margin:14px 0 6px}.bj-g{--p:0;--c:var(--ink);width:84px;height:84px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;align-content:center;background:radial-gradient(closest-side,var(--bg) 80%,transparent 81%),conic-gradient(var(--c) calc(var(--p)*1%),#ebe5dd 0)}
+.bj-g.go{--c:#3f7d58}.bj-g.mid{--c:var(--accent)}.bj-g.no{--c:#b0533c}.bj-g b{font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1;font-weight:500}.bj-g span{font-size:10px;color:var(--muted)}
+.bj-v{font-family:'Shippori Mincho',serif;font-size:30px;font-weight:500;margin:0;line-height:1.2}
+.bj-r{list-style:none;padding:0;margin:8px 0}.bj-r li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.6;padding:6px 0;border-top:1px solid var(--line)}.bj-r li:first-child{border-top:0}
+.bj-r i{flex:0 0 18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:#fff;margin-top:2px}.bj-r .ok i{background:#3f7d58}.bj-r .mid i{background:var(--accent)}.bj-r .ng i{background:#b0533c}
+.trip-days{display:flex;gap:8px;overflow-x:auto;margin:12px -18px 4px;padding:0 18px 6px;scrollbar-width:none}.tday{flex:0 0 108px;background:var(--surface);border-radius:54px 54px 14px 14px;padding:12px 6px 8px;text-align:center;box-shadow:0 0 0 1px rgba(23,20,18,.06);position:relative}
+.tday b{display:block;font-size:11.5px}.tday small{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--muted)}.tday .ic{width:15px;height:15px}.tday-av svg{height:150px;width:auto;display:block;margin:4px auto 0}
+.tday em{position:absolute;top:8px;right:8px;font-style:normal;font-size:9px;background:var(--ink);color:#fff;border-radius:999px;padding:1px 6px}
+.pack{display:grid;gap:6px;margin-top:6px}.pk-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px rgba(23,20,18,.05);cursor:pointer}.pk-row input{width:18px;height:18px;accent-color:#171412}
+.pk-im{width:40px;height:44px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px 12px 6px 6px;background:linear-gradient(#f4efe9,#e9e2d8);overflow:hidden}.pk-im img,.pk-im svg{max-width:36px;max-height:40px;width:auto;height:auto}
+.pk-row b{display:block;font-size:12.5px;font-weight:600}.pk-row small{font-size:10.5px;color:var(--muted)}.pk-row:has(input:checked){opacity:.5}.pk-row:has(input:checked) b{text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -499,6 +513,7 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
     <section class="view" id="v-style">
       <h2 class="title">コーデ提案</h2>
       <p class="lead">手持ちの服から、シーンとパーソナルカラーに合わせて提案。「あと1着」も見つかります。</p>
+      <div class="tools"><button data-act="buyStart"><svg viewBox="0 0 24 24" class="ic"><path d="M6.5 8h11l-1.2 11.5H7.7zM9 8V6.5a3 3 0 0 1 6 0V8M9.5 13.5l2 2 3.5-3.5"/></svg><b>この服、買い？</b><small>迷っている服を手持ちと照らして判定</small></button><button data-act="tripStart"><svg viewBox="0 0 24 24" class="ic"><rect x="5" y="7" width="14" height="12" rx="2"/><path d="M9 7V5h6v2M9 11v4M15 11v4"/></svg><b>旅の荷造り</b><small>天気予報から最小限の服と毎日のコーデ</small></button></div>
       <div class="chips" id="sceneChips"></div>
       <div id="pcBanner"></div>
       <div id="sceneTip"></div>
@@ -520,7 +535,8 @@ nav.tabs button{z-index:1}nav.tabs button.on svg{background:none;animation:pop .
       <div class="stage" style="margin-top:12px"><div class="rail-wrap"><div class="rail-bar"></div><div class="rail mini" id="sRail"></div></div></div>
       <div id="sLists"></div>
       <div id="boxes"></div>
-      <div class="card" id="checkCard">
+      <div class="card"><h3>この服、買い？</h3><p class="muted">迷っている服の写真で、ダブり・組めるコーデの数・似合う色かを3秒で判定します。</p><button class="btn accent wide" data-act="buyStart">チェックする</button></div>
+      <div class="card" id="checkCard" hidden>
         <h3>お買い物前チェック</h3>
         <p class="muted">店頭で気になる服を撮るだけ。似た服を持っていないか3秒でチェック。</p>
         <div class="ph-row"><label class="ph" id="cPh"><span>＋ 写真で色を読み取る</span><input type="file" accept="image/*" id="c-photo" hidden></label>
@@ -1090,6 +1106,60 @@ async function sellImg(id){const i=getItem(id);if(!i)return;const W=1080,c=docum
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='listing.jpg';a.click();toast('出品用の写真を保存しました')}}
 function lendPrep(id){const i=getItem(id);if(!i)return;openSheet(`<h3 class="sh-title">${esc(i.name)}を貸す</h3><label class="fl">貸す相手<input id="ld-to" maxlength="20" placeholder="例：ゆき"></label><label class="fl">返してもらう日<input type="date" id="ld-due" value="${lday(new Date(Date.now()+14*864e5))}"></label><button class="btn accent wide" data-act="lendSave" data-id="${id}">貸し出しを記録する</button>`)}
 
+
+/* ---------- "この服、買い？": judge a piece before buying it, against your own closet ---------- */
+let BJ=null;
+function buyStart(){openSheet(`<h3 class="sh-title">この服、買い？</h3><p class="muted">お店で撮った写真や、ネットの商品画像のスクショを選ぶだけ。手持ちとのダブり、組めるコーデの数、似合う色かを3秒で判定します。</p>
+ <label class="addc">${CAM_IC}<span><b>写真でチェックする</b><small>背景の切り抜き・種類・色は自動です</small></span><input type="file" accept="image/*" id="buy-photo" hidden></label>
+ <button class="btn ghost wide" data-act="buyManual">写真なしで、種類と色を選んでチェック</button>`)}
+async function buyPhoto(f){openSheet('<h3 class="sh-title">チェックしています</h3><div class="proc" id="bjMsg">準備中…</div>');const msg=m=>{const e=$('#bjMsg');if(e)e.textContent=m};
+ try{const d=await makeCutout(f,msg),ty=d.cut?await guessType(d.cv,msg):'tee';BJ={type:ty,color:d.color,photo:d.url,cut:d.cut,hg:d.hg,ar:d.cv?+(d.cv.height/d.cv.width).toFixed(3):0,price:''};buyShow()}catch(e){console.warn(e);closeSheet();toast('写真を読み込めませんでした')}}
+function judge(v){const pc=S.profile.pc,own=S.items.filter(i=>!i.virtual),k=TYPES[v.type].c,sim=similar(v.type,v.color);let pair=[];
+ if(k==='tops')pair=own.filter(i=>i.cat==='bottoms'&&okPair(v,i));else if(k==='bottoms')pair=own.filter(i=>i.cat==='tops'&&okPair(i,v));else if(k==='outer')pair=own.filter(i=>(i.cat==='tops'||i.cat==='dress')&&harm(v,i)>=0);else if(k==='dress')pair=own.filter(i=>(i.cat==='outer'||i.cat==='shoes')&&harm(v,i)>=0);else pair=own.filter(i=>HANG.includes(i.cat)&&harm(v,i)>=0);
+ const pcs=PC[pc]?pcScore(v.color,pc):null,base={tops:25,bottoms:30,outer:20,dress:12,shoes:40,bag:50,acc:30}[k]||20,wy=base*(.5+.5*Math.min(1,pair.length/5)),price=+v.price||0,cpw=price?Math.round(price/(wy*2)/10)*10:0;
+ let sc=55-Math.min(45,sim.length*25)+Math.min(30,pair.length*6)+(pcs==null?0:(pcs-.5)*40);sc=Math.max(0,Math.min(100,Math.round(sc)));
+ const R=[];if(sim.length)R.push(['ng',`似た服をすでに${sim.length}点持っています`]);else R.push(['ok','似た服は持っていません']);
+ R.push([pair.length>=3?'ok':pair.length?'mid':'ng',pair.length?`手持ち${pair.length}点と合わせられます${k==='tops'||k==='bottoms'?`（コーデ＋${pair.length}通り）`:''}`:'今の手持ちとは合わせにくい色です']);
+ if(pcs!=null)R.push([pcs>.62?'ok':pcs>.45?'mid':'ng',pcs>.62?`${PC[pc].n}に似合う色`:pcs>.45?`${PC[pc].n}にはまずまずの色`:`${PC[pc].n}には少し難しい色。顔から離して使うなら◎`]);else R.push(['mid','パーソナルカラーを診断すると、似合う色かも判定できます']);
+ if(cpw)R.push([cpw<=300?'ok':cpw<=800?'mid':'ng',`2年で約${Math.round(wy*2)}回着るとして、1回あたり約¥${cpw.toLocaleString()}`]);
+ return{sc,verdict:sc>=70?'買い':sc>=45?'様子見':'見送り',R,sim,pair}}
+function buyShow(){const v=BJ,J=judge(v),it={...v,id:'bj',cat:TYPES[v.type].c},ic={ok:'✓',mid:'△',ng:'!'};
+ openSheet(`<div class="d-vis" style="min-height:220px">${itemVis(it)}</div>
+ <div class="bj-top"><div class="bj-g ${J.sc>=70?'go':J.sc>=45?'mid':'no'}" style="--p:${J.sc}"><b>${J.sc}</b><span>点</span></div><div><p class="muted" style="margin:0">判定</p><h3 class="bj-v">${J.verdict}</h3><p class="muted" style="margin:0">${cname(v.color)}の${TYPES[v.type].n}</p></div></div>
+ <ul class="bj-r">${J.R.map(([t,x])=>`<li class="${t}"><i>${ic[t]}</i>${x}</li>`).join('')}</ul>
+ ${J.sim.length?`<p class="fl">持っている似た服</p><div class="mlist hs" style="padding-left:0">${J.sim.map(i=>pk(i,false)).join('')}</div>`:''}
+ ${J.pair.length?`<p class="fl">合わせられる手持ち</p><div class="mlist hs" style="padding-left:0">${J.pair.slice(0,10).map(i=>pk(i,false)).join('')}</div>`:''}
+ ${v.photo?'':`<label class="fl">色<input type="color" id="bj-color" value="${v.color}" style="width:100%;height:42px;border:0;background:none"></label>`}<div class="two"><label class="fl">種類<select id="bj-type">${typeOpts(v.type)}</select></label><label class="fl">値段（円）<input type="number" inputmode="numeric" id="bj-price" value="${v.price}" placeholder="例：6990"></label></div>
+ <div class="row" style="padding:12px 0 0"><button class="btn ghost" data-act="bjWish">ほしいものに追加</button><button class="btn" data-act="bjBuy">買った！しまう</button></div>`)}
+
+/* ---------- trip packing: the fewest clothes for every day, from the forecast at the destination ---------- */
+function tripStart(){const t=new Date(Date.now()+864e5);openSheet(`<h3 class="sh-title">旅の荷造り</h3><p class="muted">行き先と日程を入れると、現地の天気予報に合わせて、手持ちから最小限の服と、毎日ちがうコーデを組みます。</p>
+ <label class="fl">行き先<select id="tr-city">${Object.keys(CITY).map(n=>`<option>${n}</option>`).join('')}</select></label>
+ <div class="two"><label class="fl">出発日<input type="date" id="tr-d" value="${lday(t)}" min="${lday()}" max="${lday(new Date(Date.now()+12*864e5))}"></label><label class="fl">日数<select id="tr-n">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===3?'selected':''}>${n}日間</option>`).join('')}</select></label></div>
+ <label class="fl"><input type="checkbox" id="tr-dn"> きれいめのディナーがある</label><button class="btn accent wide" data-act="tripGo">荷造りリストを作る</button>`)}
+function packPlan(days,dn){const own=S.items.filter(i=>!i.box&&!i.lent&&!i.virtual),pc=S.profile.pc,lo=Math.min(...days.map(d=>d.min)),hi=Math.max(...days.map(d=>d.max)),t=(lo+hi)/2,n=days.length,
+  warm=t<12?['knit','shirt']:t<18?['knit','shirt','blouse','tee']:t<24?['blouse','shirt','tee','knit']:['tee','blouse'],neu=i=>hsl(i.color).s<.2?1:0;
+ let T=own.filter(i=>i.cat==='tops'&&warm.includes(i.type));if(!T.length)T=own.filter(i=>i.cat==='tops');const Ball=own.filter(i=>i.cat==='bottoms');
+ const B=Ball.map(b=>({b,v:T.filter(x=>okPair(x,b)).length+neu(b)+pcScore(b.color,pc)})).sort((a,b)=>b.v-a.v).slice(0,n<=2?1:2).map(x=>x.b);
+ const nt=Math.min(T.length,n<=3?n:Math.ceil(n*.7)),Ts=T.map(x=>({x,v:B.filter(b=>okPair(x,b)).length+pcScore(x.color,pc)})).sort((a,b)=>b.v-a.v).slice(0,nt).map(z=>z.x);
+ const pick=(cat,f=()=>true)=>own.filter(i=>i.cat===cat&&f(i)).sort((a,b)=>neu(b)-neu(a)||pcScore(b.color,pc)-pcScore(a.color,pc))[0];
+ const outer=lo<15?(pick('outer',i=>lo>=8||i.type==='coat')||pick('outer')):null,walk=pick('shoes',i=>i.type==='sneaker')||pick('shoes'),dress=dn?pick('dress'):null,heels=dn?pick('shoes',i=>i.type==='pumps'):null,bag=pick('bag',i=>i.type==='shoulder')||pick('bag');
+ const plan=days.map((d,i)=>{const o={};if(dn&&dress&&i===Math.min(1,n-1)){o.dress=dress.id;if(heels)o.shoes=heels.id}else if(Ts.length&&B.length){const x=Ts[i%Ts.length],b=B.find(bb=>okPair(x,bb))||B[i%B.length];o.tops=x.id;o.bottoms=b.id}
+  if(!o.shoes&&walk)o.shoes=walk.id;if(outer&&d.min<15)o.outer=outer.id;if(bag)o.bag=bag.id;return{d,o}});
+ const ids=[...new Set(plan.flatMap(p=>Object.values(p.o)))],notes=[];if(days.some(d=>d.rain>=50))notes.push('雨の予報の日があります。折りたたみ傘と、濡れても平気な靴を');if(lo<10)notes.push(`朝晩は${lo}°まで冷えます。首元をあたためる小物があると安心`);if(hi>=27)notes.push(`日中は${hi}°。汗をかいても乾きやすい服を`);
+ return{plan,ids,notes,lo,hi}}
+async function tripGo(){const city=$('#tr-city').value,d0=$('#tr-d').value,n=+$('#tr-n').value,dn=$('#tr-dn').checked,[la,lo]=CITY[city],dt=i=>lday(new Date(new Date(d0+'T00:00').getTime()+i*864e5));
+ openSheet('<h3 class="sh-title">荷造りを考えています</h3><div class="proc">現地の天気予報を確認中…</div>');let days=[];
+ try{const j=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&start_date=${d0}&end_date=${dt(n-1)}`)).json(),y=j.daily;
+  days=y.time.map((t,i)=>({t,max:Math.round(y.temperature_2m_max[i]),min:Math.round(y.temperature_2m_min[i]),code:y.weather_code[i],rain:y.precipitation_probability_max?.[i]??0}))}catch(e){console.warn(e)}
+ const fc=days.length>0;if(!fc)days=Array.from({length:n},(_,i)=>({t:dt(i),max:20,min:12,code:2,rain:0}));
+ const P=packPlan(days,dn),its=P.ids.map(getItem).filter(Boolean),wd=t=>{const x=new Date(t+'T00:00');return`${x.getMonth()+1}/${x.getDate()}（${'日月火水木金土'[x.getDay()]}）`};
+ if(!its.length){openSheet('<h3 class="sh-title">旅の荷造り</h3><p class="muted">組み合わせられる服がまだ足りません。トップスとボトムスを登録すると作れます。</p>');return}
+ openSheet(`<p class="jt" style="color:var(--accent)">${esc(city)} ・ ${n}日間</p><h3 class="sh-title">服${its.length}点で${new Set(P.plan.map(q=>(q.o.tops||q.o.dress)+(q.o.bottoms||''))).size>=n?'、毎日ちがうコーデ':`、${n}日分のコーデ`}</h3><p class="muted">${fc?`現地の予報：${P.lo}°〜${P.hi}°`:'天気予報が取れなかったので、平均的な気温で組みました'}</p>
+ <div class="trip-days">${P.plan.map(p=>`<div class="tday"><b>${wd(p.d.t)}</b><small><svg viewBox="0 0 24 24" class="ic">${WXI[wxKind(p.d.code)]}</svg>${p.d.max}°/${p.d.min}°</small><div class="tday-av">${miniAv(p.o)}</div>${p.o.dress?'<em>ディナー</em>':''}</div>`).join('')}</div>
+ ${P.notes.length?`<ul class="bj-r">${P.notes.map(x=>`<li class="mid"><i>△</i>${x}</li>`).join('')}</ul>`:''}
+ <p class="fl">持っていくもの（タップでチェック）</p><div class="pack">${its.map(i=>`<label class="pk-row"><input type="checkbox"><span class="pk-im">${itemVis(i)}</span><span><b>${esc(i.name)}</b><small>${CATS[i.cat]}</small></span></label>`).join('')}</div>`)}
+
 /* ---------- SVG drawing ---------- */
 const L=x=>(100-x).toFixed(1),R=x=>(100+x).toFixed(1);
 const F=(d,c,tx)=>`<path d="${d}" fill="${c}" stroke="${shade(c,-.35)}" stroke-opacity=".5" stroke-width=".7" stroke-linejoin="round"/><path d="${d}" fill="url(#shd)"/><path d="${d}" fill="url(#lit)"/>${tx?`<path d="${d}" fill="url(#${tx})"/>`:''}<path d="${d}" fill="url(#tex)"/>`;
@@ -1443,7 +1513,11 @@ const ACT={
  sSea:el=>{sSea=el.dataset.k;renderSeason();drop('#sRail .hang')},
  check:()=>{const t=$('#c-type').value,c=$('#c-color').value,sim=similar(t,c);$('#checkRes').innerHTML=sim.length?`<div class="warn"><b>ちょっと待って！似た服を${sim.length}点持っています</b><div class="mlist hs" style="padding-left:0">${sim.map(i=>pk(i,false)).join('')}</div></div>`:`<div class="ok"><b>似た服は持っていません。</b><br>新しい仲間としてお迎えOK！</div>`},
  pcol:el=>{S.profile[el.dataset.k]=el.dataset.c;save();applyLook();renderMe()},
- camIntro:()=>camIntro(),tScene:el=>{S.tsc={k:el.dataset.k,d:lday()};S.today=null;save();renderToday(false)},
+ camIntro:()=>camIntro(),
+ buyStart:()=>buyStart(),tripStart:()=>tripStart(),tripGo:()=>tripGo(),
+ buyManual:()=>{BJ={type:'blouse',color:'#efe6d8',photo:'',cut:false,price:''};buyShow()},
+ bjWish:()=>{if(BJ){wishAdd({type:BJ.type,color:BJ.color});closeSheet()}},
+ bjBuy:()=>{if(!BJ)return;const t=BJ.type;S.items.push({id:uid(),type:t,cat:TYPES[t].c,color:BJ.color,name:cname(BJ.color)+'の'+TYPES[t].n,brand:'',size:'',seasons:[...(TSEA[t]||SO)],care:[],photo:BJ.photo||'',cut:!!BJ.cut,hg:!!BJ.hg,ar:BJ.ar||0,tagPhoto:'',price:BJ.price||'',bought:lday(),memo:'',wear:0,last:null});BJ=null;PROPS=[];save();closeSheet();renderAll();toast('クローゼットにしまいました。ブランドやサイズはタップして追加できます')},tScene:el=>{S.tsc={k:el.dataset.k,d:lday()};S.today=null;save();renderToday(false)},
  second:el=>secondSheet(el.dataset.id),sellPrep:el=>sellPrep(el.dataset.id),sellImg:el=>sellImg(el.dataset.id),lendPrep:el=>lendPrep(el.dataset.id),
  sellCopy:()=>{const t=$('#sellTx');if(!t)return;(navigator.clipboard?.writeText(t.value)||Promise.reject()).then(()=>toast('出品文をコピーしました')).catch(()=>{t.select();document.execCommand('copy');toast('出品文をコピーしました')})},
  sellMark:el=>{const i=getItem(el.dataset.id);if(!i)return;i.sell=lday();save();closeSheet();renderAll();toast('「出品中」にしました。売れたら教えてください')},
@@ -1510,7 +1584,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
 document.addEventListener('input',e=>{const t=e.target;if(t.closest('#sheet'))readForm();
  if(t.dataset.p){S.profile[t.dataset.p]=t.type==='checkbox'?t.checked:(+t.value||S.profile[t.dataset.p]);save();meAv()}
  if(t.id==='c-color')$('#cColTxt').textContent=cname(t.value)});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id==='pc-photo'&&t.files[0]){const f=t.files[0];t.value='';pcPhoto(f);return}if(t.id==='cos-life'){const c=getItem(t.dataset.id);if(c){c.life=+t.value;save();renderAll();openDetail(c.id)}return}if(t.id==='bulk-photo'&&t.files.length){bulk([...t.files].slice(0,30));return}
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='buy-photo'&&t.files[0]){const f=t.files[0];t.value='';buyPhoto(f);return}if(BJ&&['bj-type','bj-price','bj-color'].includes(t.id)){BJ[t.id.slice(3)==='type'?'type':t.id.slice(3)==='price'?'price':'color']=t.value;buyShow();return}if(t.id==='pc-photo'&&t.files[0]){const f=t.files[0];t.value='';pcPhoto(f);return}if(t.id==='cos-life'){const c=getItem(t.dataset.id);if(c){c.life=+t.value;save();renderAll();openDetail(c.id)}return}if(t.id==='bulk-photo'&&t.files.length){bulk([...t.files].slice(0,30));return}
  if(t.id==='f-tag'&&t.files[0]&&FM){const d=await imgData(t.files[0]);FM.tagPhoto=d.url;$('#phTag').innerHTML=`<img src="${d.url}"><input type="file" accept="image/*" id="f-tag" hidden>`}
  if(t.id==='f-photo'&&t.files[0]&&FM){const f=t.files[0],fm=FM,inp='<input type="file" accept="image/*" id="f-photo" hidden>';fm._busy=true;
   $('#phMain').innerHTML=`<img src="${URL.createObjectURL(f)}" style="opacity:.45">${inp}`;$('#procMsg').innerHTML='<div class="proc">背景を切り抜いています…</div>';
